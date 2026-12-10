@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "bright-scholar-dev",
+      "credentials": [
+        {
+          "accessKey": "bright_s3_access",
+          "secretKey": "bright_s3_secret_dev"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

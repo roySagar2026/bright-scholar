@@ -1,0 +1,60 @@
+name: bright-scholar
+
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: bs-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bright
+      POSTGRES_PASSWORD: bright_dev_password
+      POSTGRES_DB: bright_scholar
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bright -d bright_scholar"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  s3:
+    image: chrislusf/seaweedfs:latest
+    container_name: bs-s3
+    restart: unless-stopped
+    command: mini -dir=/data -s3.config=/etc/seaweedfs/s3config.json
+    ports:
+      - "8333:8333"
+    volumes:
+      - ./s3config.json:/etc/seaweedfs/s3config.json:ro
+      - s3_data:/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: bs-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025" # web UI
+      - "1025:1025" # SMTP
+
+  # Production-like container. Start with: pnpm docker:app
+  app:
+    profiles: ["app"]
+    container_name: bs-app
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      APP_ENV: local
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_SITE_NAME: Bright Scholar
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  s3_data:
