@@ -11,7 +11,6 @@ interface IconProps {
   className?: string;
 }
 
-/** Decorative icon: always aria-hidden, one stroke width everywhere. */
 export function Icon({ icon: Glyph, size = "md", className }: IconProps) {
   return (
     <Glyph

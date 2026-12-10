@@ -35,10 +35,9 @@ services:
     container_name: bs-mailpit
     restart: unless-stopped
     ports:
-      - "8025:8025" # web UI
-      - "1025:1025" # SMTP
+      - "8025:8025"
+      - "1025:1025"
 
-  # Production-like container. Start with: pnpm docker:app
   app:
     profiles: ["app"]
     container_name: bs-app
