@@ -13,7 +13,11 @@
     "format:check": "prettier --check .",
     "prepare": "husky",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "docker:infra": "docker compose -f docker/compose.yml up -d db s3 mailpit",
+    "docker:app": "docker compose -f docker/compose.yml --profile app up --build",
+    "docker:down": "docker compose -f docker/compose.yml --profile app down",
+    "docker:reset": "docker compose -f docker/compose.yml --profile app down -v"
   },
   "engines": {
     "node": ">=24"

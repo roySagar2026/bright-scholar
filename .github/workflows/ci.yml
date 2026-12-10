@@ -41,3 +41,13 @@ jobs:
 
       - name: Build and Typecheck
         run: pnpm build
+
+  docker-build:
+    name: docker-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build production image
+        run: docker build -f docker/Dockerfile -t bright-scholar:ci .
