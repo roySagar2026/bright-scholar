@@ -1,26 +1,163 @@
 @import "tailwindcss";
+@import "../../node_modules/tw-animate-css/dist/tw-animate.css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
+  --radius: 0.875rem;
+
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0b1730;
+  --card: #ffffff;
+  --card-foreground: #0b1730;
+  --popover: #ffffff;
+  --popover-foreground: #0b1730;
+  --primary: #0f2f66;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf1fc;
+  --secondary-foreground: #0f2f66;
+  --muted: #f3f7fd;
+  --muted-foreground: #4a5876;
+  --accent: #e6eefb;
+  --accent-foreground: #0f2f66;
+  --destructive: #c62828;
+  --border: #d9e2f1;
+  --input: #c7d3e8;
+  --ring: #1f56b8;
+
+  /* Brand extras */
+  --gold: #f5b50a;
+  --gold-foreground: #0a1f44;
+  --teal: #0b7a6e;
+  --teal-foreground: #ffffff;
+}
+
+.dark {
+  --background: #071731;
+  --foreground: #eef3fb;
+  --card: #0c2146;
+  --card-foreground: #eef3fb;
+  --popover: #0c2146;
+  --popover-foreground: #eef3fb;
+  --primary: #f5b50a;
+  --primary-foreground: #0a1f44;
+  --secondary: #12305f;
+  --secondary-foreground: #eef3fb;
+  --muted: #0f2a55;
+  --muted-foreground: #a9b8d3;
+  --accent: #14346a;
+  --accent-foreground: #eef3fb;
+  --destructive: #ef6a6a;
+  --border: #21407a;
+  --input: #2a4a88;
+  --ring: #f5b50a;
+
+  --gold: #f5b50a;
+  --gold-foreground: #0a1f44;
+  --teal: #2fc4b2;
+  --teal-foreground: #05211d;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-teal: var(--teal);
+  --color-teal-foreground: var(--teal-foreground);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+
+  --font-sans: var(--ff-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--ff-display), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --text-display: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.03em;
+  --text-headline: clamp(1.875rem, 1.3rem + 2.4vw, 3rem);
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -0.02em;
+
+  --shadow-soft: 0 1px 2px rgb(10 31 68 / 0.06), 0 8px 24px -8px rgb(10 31 68 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(10 31 68 / 0.08), 0 20px 40px -12px rgb(10 31 68 / 0.22);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (min-width: 40rem) {
+    padding-inline: 1.5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility section-y {
+  padding-block: clamp(3.5rem, 2rem + 6vw, 7rem);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
