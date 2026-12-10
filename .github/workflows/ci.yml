@@ -51,3 +51,53 @@ jobs:
 
       - name: Build production image
         run: docker build -f docker/Dockerfile -t bright-scholar:ci .
+
+  database:
+    name: database
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: bright
+          POSTGRES_PASSWORD: bright_dev_password
+          POSTGRES_DB: bright_scholar
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bright -d bright_scholar"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://bright:bright_dev_password@localhost:5432/bright_scholar
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrations match the schema
+        run: |
+          pnpm db:generate
+          if [ -n "$(git status --porcelain drizzle)" ]; then
+            echo "Schema changed without a migration. Run 'pnpm db:generate' and commit the drizzle folder."
+            git status --porcelain drizzle
+            exit 1
+          fi
+
+      - name: Apply migrations
+        run: pnpm db:migrate
+
+      - name: Seed (twice, must be idempotent)
+        run: |
+          pnpm db:seed
+          pnpm db:seed
