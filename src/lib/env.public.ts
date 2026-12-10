@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const publicSchema = z.object({
-  NEXT_PUBLIC_SITE_URL: z.httpUrl().default("http://localhost:3000"),
+  NEXT_PUBLIC_SITE_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:3000"),
   NEXT_PUBLIC_SITE_NAME: z.string().min(1).default("Bright Scholar"),
 });
 
