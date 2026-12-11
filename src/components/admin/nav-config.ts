@@ -23,7 +23,7 @@ export const adminNav: AdminNavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard, ready: true },
   { label: "Pages", href: "/admin/pages", icon: FileText, ready: false },
   { label: "Collections", href: "/admin/collections", icon: Layers, ready: false },
-  { label: "Media", href: "/admin/media", icon: Images, ready: false },
+  { label: "Media", href: "/admin/media", icon: Images, ready: true },
   { label: "Inquiries", href: "/admin/inquiries", icon: Inbox, ready: false },
   { label: "SEO and redirects", href: "/admin/seo", icon: Search, ready: false },
   {
