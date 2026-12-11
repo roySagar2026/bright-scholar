@@ -1,0 +1,38 @@
+import {
+  FileText,
+  Images,
+  Inbox,
+  Layers,
+  LayoutDashboard,
+  type LucideIcon,
+  ScrollText,
+  Search,
+  Settings,
+  Users,
+} from "lucide-react";
+
+export interface AdminNavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  adminOnly?: boolean;
+  ready: boolean;
+}
+
+export const adminNav: AdminNavItem[] = [
+  { label: "Dashboard", href: "/admin", icon: LayoutDashboard, ready: true },
+  { label: "Pages", href: "/admin/pages", icon: FileText, ready: false },
+  { label: "Collections", href: "/admin/collections", icon: Layers, ready: false },
+  { label: "Media", href: "/admin/media", icon: Images, ready: false },
+  { label: "Inquiries", href: "/admin/inquiries", icon: Inbox, ready: false },
+  { label: "SEO and redirects", href: "/admin/seo", icon: Search, ready: false },
+  {
+    label: "Site settings",
+    href: "/admin/settings",
+    icon: Settings,
+    adminOnly: true,
+    ready: false,
+  },
+  { label: "Users", href: "/admin/users", icon: Users, adminOnly: true, ready: true },
+  { label: "Audit log", href: "/admin/audit", icon: ScrollText, adminOnly: true, ready: false },
+];
