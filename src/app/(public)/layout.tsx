@@ -5,6 +5,7 @@ import { TopBar } from "@/components/layout/top-bar";
 import { QuickContact } from "@/components/quick-contact/quick-contact";
 import { buildBrandCss } from "@/lib/site/format";
 import { getSiteSettings } from "@/lib/site/settings";
+import { QuickContactFromSettings } from "@/components/quick-contact/quick-contact-from-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <SiteFooter />
       {/* Keeps the footer readable above the mobile Quick Contact bar (0 height on desktop). */}
       <div aria-hidden="true" className="h-[var(--quick-contact-offset)] bg-primary" />
-      <QuickContact variant="floating" />
+      <QuickContactFromSettings variant="floating" />
     </>
   );
 }

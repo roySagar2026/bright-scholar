@@ -1,4 +1,5 @@
 import type { SocialLink, TopBarItem } from "@/db/schema";
+import type { QuickContactSettings } from "./quick-contact";
 
 export interface SiteImage {
   url: string;
@@ -21,6 +22,7 @@ export interface SiteSettings {
   logoLight: SiteImage | null;
   logoDark: SiteImage | null;
   favicon: SiteImage | null;
+  quickContact: QuickContactSettings | null;
 }
 
 export interface NavNode {
