@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { TopBar } from "@/components/layout/top-bar";
+import { QuickContact } from "@/components/quick-contact/quick-contact";
 import { buildBrandCss } from "@/lib/site/format";
 import { getSiteSettings } from "@/lib/site/settings";
 
@@ -38,6 +39,9 @@ export default async function PublicLayout({ children }: { children: React.React
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
+      {/* Keeps the footer readable above the mobile Quick Contact bar (0 height on desktop). */}
+      <div aria-hidden="true" className="h-[var(--quick-contact-offset)] bg-primary" />
+      <QuickContact variant="floating" />
     </>
   );
 }
