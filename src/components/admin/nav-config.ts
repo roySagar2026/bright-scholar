@@ -31,7 +31,7 @@ export const adminNav: AdminNavItem[] = [
     href: "/admin/settings",
     icon: Settings,
     adminOnly: true,
-    ready: false,
+    ready: true,
   },
   { label: "Users", href: "/admin/users", icon: Users, adminOnly: true, ready: true },
   { label: "Audit log", href: "/admin/audit", icon: ScrollText, adminOnly: true, ready: false },
