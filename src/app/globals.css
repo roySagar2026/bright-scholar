@@ -31,6 +31,10 @@
   --gold-foreground: #0a1f44;
   --teal: #0b7a6e;
   --teal-foreground: #ffffff;
+
+  --whatsapp: #25d366;
+  --whatsapp-foreground: #052e16;
+  --quick-contact-offset: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 .dark {
@@ -57,6 +61,12 @@
   --gold-foreground: #0a1f44;
   --teal: #2fc4b2;
   --teal-foreground: #05211d;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --quick-contact-offset: 0px;
+  }
 }
 
 @theme inline {
@@ -105,6 +115,9 @@
   --shadow-lift: 0 2px 4px rgb(10 31 68 / 0.08), 0 20px 40px -12px rgb(10 31 68 / 0.22);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
 }
 
 @utility container-page {
