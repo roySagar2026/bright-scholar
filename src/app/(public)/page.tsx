@@ -1,5 +1,6 @@
 import { QuickContact } from "@/components/quick-contact/quick-contact";
 import { getSiteSettings } from "@/lib/site/settings";
+import { QuickContactFromSettings } from "@/components/quick-contact/quick-contact-from-settings";
 
 export default async function HomePage() {
   const settings = await getSiteSettings();
@@ -18,7 +19,7 @@ export default async function HomePage() {
         The home page sections are built in Step 13. Below is the inline Quick Contact row, which
         will also be available as a section block.
       </p>
-      <QuickContact variant="inline" />
+      <QuickContactFromSettings variant="inline" />
     </section>
   );
 }

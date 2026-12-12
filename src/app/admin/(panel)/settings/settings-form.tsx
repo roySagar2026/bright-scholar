@@ -16,6 +16,7 @@ import { contrastRatio } from "@/lib/site/contrast";
 import { SOCIAL_LABELS, SOCIAL_PLATFORMS } from "@/lib/site/social";
 import { type SiteSettingsInput, siteSettingsSchema } from "@/lib/validation/site-settings";
 import { saveSiteSettingsAction } from "./actions";
+import { buildContactLinks } from "@/lib/contact-links";
 
 const selectClass =
   "border-input bg-background min-h-11 w-full rounded-md border px-3 text-sm focus-visible:outline-2";
@@ -86,6 +87,23 @@ export function SettingsForm({
   const socials = useFieldArray({ control, name: "socialLinks" });
   const topBar = useFieldArray({ control, name: "topBarItems" });
   const colors = watch("brandColors");
+  const qc = watch("quickContact");
+  const phoneList = watch("phones");
+  const links = buildContactLinks({
+    countryCode: qc.countryCode,
+    phoneNumber: qc.callNumber,
+    whatsappNumber: qc.whatsappNumber,
+    schoolEmail: qc.schoolEmail,
+    whatsappMessage: qc.whatsappMessage,
+    emailPrefill: qc.emailPrefill,
+    emailSubject: qc.emailSubject,
+    emailBody: qc.emailBody,
+  });
+  const digitsOf = (value: string) => value.replace(/\D/g, "");
+  const callNumberKnown =
+    !/^\d{10}$/.test(qc.callNumber.replace(/\s|-/g, "")) ||
+    phoneList.some((p) => digitsOf(p.value).endsWith(qc.callNumber.replace(/\D/g, "")));
+  const hasPlaceholder = /X{10}/i.test(`${qc.callNumber}${qc.whatsappNumber}`);
 
   const onSubmit = handleSubmit((values) => {
     setStatus(null);
@@ -351,6 +369,154 @@ export function SettingsForm({
         >
           <Icon icon={Plus} size="sm" /> Add item
         </Button>
+      </Section>
+
+      <Section title="Quick Contact buttons">
+        <p className="text-sm text-muted-foreground">
+          The Email, Call and WhatsApp buttons shown on every public page. Only WhatsApp has a
+          pre-filled message.
+        </p>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          <Field
+            id="qc-country"
+            label="Country code (without +)"
+            error={errors.quickContact?.countryCode?.message}
+          >
+            <Input id="qc-country" inputMode="numeric" {...register("quickContact.countryCode")} />
+          </Field>
+          <Field
+            id="qc-call"
+            label="Call number (10 digits)"
+            error={errors.quickContact?.callNumber?.message}
+          >
+            <Input id="qc-call" inputMode="tel" {...register("quickContact.callNumber")} />
+          </Field>
+          <Field
+            id="qc-wa"
+            label="WhatsApp number (10 digits)"
+            error={errors.quickContact?.whatsappNumber?.message}
+          >
+            <Input id="qc-wa" inputMode="tel" {...register("quickContact.whatsappNumber")} />
+          </Field>
+        </div>
+
+        {!callNumberKnown && (
+          <p role="status" className="rounded-lg bg-gold/20 p-3 text-sm">
+            This Call number doesn&apos;t match any number under &quot;Phones and emails&quot;. Keep
+            them identical everywhere, because search engines compare them.
+          </p>
+        )}
+
+        <Field id="qc-email" label="School email" error={errors.quickContact?.schoolEmail?.message}>
+          <Input id="qc-email" type="email" {...register("quickContact.schoolEmail")} />
+        </Field>
+
+        <Field
+          id="qc-wa-message"
+          label="WhatsApp pre-filled message"
+          hint="Leave empty to open the chat without a message."
+          error={errors.quickContact?.whatsappMessage?.message}
+        >
+          <Input id="qc-wa-message" {...register("quickContact.whatsappMessage")} />
+        </Field>
+
+        <div className="flex items-center gap-3">
+          <input
+            id="qc-prefill"
+            type="checkbox"
+            className="size-5"
+            {...register("quickContact.emailPrefill")}
+          />
+          <Label htmlFor="qc-prefill">Pre-fill the email subject and message</Label>
+        </div>
+        {qc.emailPrefill && (
+          <div className="grid gap-5 md:grid-cols-2">
+            <Field
+              id="qc-subject"
+              label="Email subject"
+              error={errors.quickContact?.emailSubject?.message}
+            >
+              <Input id="qc-subject" {...register("quickContact.emailSubject")} />
+            </Field>
+            <Field
+              id="qc-body"
+              label="Email message"
+              error={errors.quickContact?.emailBody?.message}
+            >
+              <Input id="qc-body" {...register("quickContact.emailBody")} />
+            </Field>
+          </div>
+        )}
+
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-medium">Show these buttons</legend>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            {(
+              [
+                ["showEmail", "Email"],
+                ["showCall", "Call"],
+                ["showWhatsapp", "WhatsApp"],
+              ] as const
+            ).map(([name, label]) => (
+              <div key={name} className="flex min-h-11 items-center gap-2">
+                <input
+                  id={`qc-${name}`}
+                  type="checkbox"
+                  className="size-5"
+                  {...register(`quickContact.${name}`)}
+                />
+                <Label htmlFor={`qc-${name}`}>{label}</Label>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        <Field id="qc-position" label="Desktop floating position">
+          <select
+            id="qc-position"
+            className={selectClass}
+            {...register("quickContact.floatingPosition")}
+          >
+            <option value="right">Bottom right</option>
+            <option value="left">Bottom left</option>
+          </select>
+        </Field>
+
+        <div className="space-y-3 rounded-xl border bg-muted/60 p-4" aria-live="polite">
+          <p className="text-sm font-semibold">Live preview of the generated links</p>
+          {hasPlaceholder && (
+            <p className="text-sm">
+              A placeholder number (XXXXXXXXXX) is still in use. Replace it before launch.
+            </p>
+          )}
+          <ul className="space-y-3 text-sm">
+            {[
+              { label: "Call", href: links.tel, shown: qc.showCall },
+              { label: "WhatsApp", href: links.whatsapp, shown: qc.showWhatsapp },
+              { label: "Email", href: links.mailto, shown: qc.showEmail },
+            ].map((item) => (
+              <li key={item.label} className="space-y-1">
+                <span className="font-medium">
+                  {item.label}
+                  {!item.shown && " (hidden on the site)"}
+                </span>
+                <code className="block rounded-md border bg-background p-2 text-xs break-all">
+                  {item.href}
+                </code>
+                <a
+                  href={item.href}
+                  {...(item.href.startsWith("https")
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                  className="inline-flex min-h-11 items-center text-xs text-primary underline"
+                >
+                  Test this link
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </Section>
 
       <Section title="Brand colors">

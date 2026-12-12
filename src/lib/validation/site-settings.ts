@@ -24,6 +24,53 @@ const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email 
 
 const mediaId = z.uuid().nullable();
 
+const countryCode = z
+  .string()
+  .trim()
+  .transform((value) => value.replace(/^\+/, ""))
+  .pipe(z.string().regex(/^\d{1,4}$/, "Enter the country code, for example 91"));
+
+const tenDigitNumber = z
+  .string()
+  .trim()
+  .transform((value) => value.replace(/[\s-]/g, "").toUpperCase())
+  .pipe(
+    z.string().regex(/^([0-9]{10}|X{10})$/, "Enter the 10-digit number without the country code"),
+  );
+
+export const quickContactSchema = z
+  .object({
+    countryCode,
+    callNumber: tenDigitNumber,
+    whatsappNumber: tenDigitNumber,
+    schoolEmail: email,
+    whatsappMessage: z.string().trim().max(500, "Keep the message under 500 characters"),
+    emailPrefill: z.boolean(),
+    emailSubject: z.string().trim().max(150),
+    emailBody: z.string().trim().max(1000),
+    showEmail: z.boolean(),
+    showCall: z.boolean(),
+    showWhatsapp: z.boolean(),
+    floatingPosition: z.enum(["left", "right"]),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.emailPrefill) return;
+    if (!value.emailSubject) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["emailSubject"],
+        message: "Enter a subject or turn off pre-fill",
+      });
+    }
+    if (!value.emailBody) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["emailBody"],
+        message: "Enter a message or turn off pre-fill",
+      });
+    }
+  });
+
 export const siteSettingsSchema = z.object({
   schoolName: z.string().trim().min(2, "Enter the school name").max(80),
   tagline: z.string().trim().max(120),
@@ -53,6 +100,7 @@ export const siteSettingsSchema = z.object({
     )
     .max(6),
   brandColors: z.object({ primary: hexColor, accent: hexColor, trust: hexColor }),
+  quickContact: quickContactSchema,
 });
 
 export type SiteSettingsInput = z.infer<typeof siteSettingsSchema>;

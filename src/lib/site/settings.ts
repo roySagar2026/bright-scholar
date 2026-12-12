@@ -6,6 +6,7 @@ import { media, navItems, siteSettings } from "@/db/schema";
 import { mediaUrl } from "@/lib/media/urls";
 import { publicEnv } from "@/lib/env.public";
 import type { NavNode, SiteImage, SiteSettings } from "./types";
+import { toQuickContactSettings } from "./quick-contact";
 
 function defaultSettings(): SiteSettings {
   return {
@@ -22,6 +23,7 @@ function defaultSettings(): SiteSettings {
     logoLight: null,
     logoDark: null,
     favicon: null,
+    quickContact: null,
   };
 }
 
@@ -61,6 +63,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
       logoLight: image(row.logoLightId),
       logoDark: image(row.logoDarkId),
       favicon: image(row.faviconId),
+      quickContact: toQuickContactSettings(row),
     };
   } catch (error) {
     console.error("Failed to load site settings", error);

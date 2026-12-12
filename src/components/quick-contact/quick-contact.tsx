@@ -28,10 +28,13 @@ const DEFAULT_CONFIG: ContactConfig = {
   emailBody: EMAIL_BODY,
 };
 
+type ChannelId = "email" | "call" | "whatsapp";
+
 export interface QuickContactProps {
   variant?: "floating" | "inline";
   position?: "left" | "right";
   config?: Partial<ContactConfig>;
+  show?: Partial<Record<ChannelId, boolean>>;
   className?: string;
 }
 
@@ -39,6 +42,7 @@ export function QuickContact({
   variant = "floating",
   position = FLOATING_POSITION,
   config,
+  show,
   className,
 }: QuickContactProps) {
   const links = buildContactLinks({ ...DEFAULT_CONFIG, ...config });
@@ -74,13 +78,16 @@ export function QuickContact({
     },
   ] as const;
 
+  const visible = channels.filter((channel) => show?.[channel.id] !== false);
+  if (visible.length === 0) return null;
+
   return (
     <nav
       aria-label="Quick contact"
       className={cn(
         floating
           ? [
-              "fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-2 border-t bg-background/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] shadow-lift backdrop-blur",
+              "fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col gap-2 border-t bg-background/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] shadow-lift backdrop-blur",
               "md:inset-x-auto md:bottom-6 md:flex md:flex-col md:gap-3 md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none",
               position === "right" ? "md:right-6" : "md:left-6",
             ]
@@ -88,7 +95,7 @@ export function QuickContact({
         className,
       )}
     >
-      {channels.map((channel) => (
+      {visible.map((channel) => (
         <a
           key={channel.id}
           href={channel.href}

@@ -44,6 +44,20 @@ export default async function SettingsPage() {
       accent: row.brandColors.accent ?? "#f5b50a",
       trust: row.brandColors.trust ?? "#0b7a6e",
     },
+    quickContact: {
+      countryCode: row.qcCountryCode,
+      callNumber: row.qcCallNumber,
+      whatsappNumber: row.qcWhatsappNumber,
+      schoolEmail: row.qcSchoolEmail,
+      whatsappMessage: row.qcWhatsappMessage,
+      emailPrefill: row.qcEmailPrefill,
+      emailSubject: row.qcEmailSubject,
+      emailBody: row.qcEmailBody,
+      showEmail: row.qcShowEmail,
+      showCall: row.qcShowCall,
+      showWhatsapp: row.qcShowWhatsapp,
+      floatingPosition: row.qcFloatingPosition,
+    },
   };
 
   return (

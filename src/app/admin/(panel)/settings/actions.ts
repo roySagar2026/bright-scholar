@@ -37,6 +37,18 @@ export async function saveSiteSettingsAction(input: unknown): Promise<SaveResult
       ...(item.href ? { href: item.href } : {}),
     })),
     brandColors: v.brandColors,
+    qcCountryCode: v.quickContact.countryCode,
+    qcCallNumber: v.quickContact.callNumber,
+    qcWhatsappNumber: v.quickContact.whatsappNumber,
+    qcSchoolEmail: v.quickContact.schoolEmail,
+    qcWhatsappMessage: v.quickContact.whatsappMessage,
+    qcEmailPrefill: v.quickContact.emailPrefill,
+    qcEmailSubject: v.quickContact.emailSubject,
+    qcEmailBody: v.quickContact.emailBody,
+    qcShowEmail: v.quickContact.showEmail,
+    qcShowCall: v.quickContact.showCall,
+    qcShowWhatsapp: v.quickContact.showWhatsapp,
+    qcFloatingPosition: v.quickContact.floatingPosition,
   };
 
   const db = getDb();
