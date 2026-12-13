@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { PageContent } from "@/components/blocks/page-content";
+import { getPublishedPage } from "@/lib/pages/queries";
+
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  return [];
+}
+
+type Props = { params: Promise<{ slug?: string[] }> };
+
+const slugOf = (parts?: string[]) => (parts ?? []).join("/");
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const slug = slugOf((await params).slug);
+  const page = await getPublishedPage(slug);
+  if (!page) return {};
+
+  return {
+    title: page.seoTitle ? { absolute: page.seoTitle } : page.title,
+    description: page.seoDescription ?? undefined,
+    alternates: { canonical: page.canonicalUrl ?? (slug ? `/${slug}` : "/") },
+    robots: page.noindex ? { index: false, follow: false } : undefined,
+  };
+}
+
+export default async function PublicPage({ params }: Props) {
+  const slug = slugOf((await params).slug);
+  const page = await getPublishedPage(slug);
+  if (!page) notFound();
+
+  return <PageContent title={page.title} blocks={page.publishedBlocks} />;
+}
