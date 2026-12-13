@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
+import { MediaPicker } from "@/components/admin/media-picker";
 import { Icon } from "@/components/icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,31 +12,204 @@ import { Label } from "@/components/ui/label";
 import type { PageBlock } from "@/db/schema";
 import {
   BLOCK_TYPES,
-  type BlockType,
   type BlockDefinition,
+  type BlockType,
   blockDefinitions,
   type FieldDef,
   isBlockType,
+  type ItemFieldDef,
 } from "@/lib/blocks/registry";
+import type { MediaItem } from "@/lib/media/types";
 import { discardDraftAction, publishPageAction, saveDraftAction } from "../actions";
 
 const controlClass =
   "border-input bg-background w-full rounded-md border px-3 text-sm focus-visible:outline-2";
+
+type Row = Record<string, string>;
+
+function SelectControl({
+  id,
+  value,
+  options,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  options: readonly { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <select
+      id={id}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className={`${controlClass} min-h-11`}
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function ItemField({
+  field,
+  id,
+  value,
+  onChange,
+}: {
+  field: ItemFieldDef;
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id} className="text-xs">
+        {field.label}
+      </Label>
+      {field.kind === "select" ? (
+        <SelectControl id={id} value={value} options={field.options} onChange={onChange} />
+      ) : (
+        <Input
+          id={id}
+          value={value}
+          placeholder={field.placeholder}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+    </div>
+  );
+}
+
+function ListEditor({
+  field,
+  idPrefix,
+  value,
+  onChange,
+}: {
+  field: Extract<FieldDef, { kind: "list" }>;
+  idPrefix: string;
+  value: unknown;
+  onChange: (rows: Row[]) => void;
+}) {
+  const rows: Row[] = Array.isArray(value) ? (value as Row[]) : [];
+
+  const setCell = (index: number, name: string, cell: string) =>
+    onChange(rows.map((row, i) => (i === index ? { ...row, [name]: cell } : row)));
+
+  const move = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= rows.length) return;
+    const next = [...rows];
+    const [item] = next.splice(index, 1);
+    if (item) next.splice(target, 0, item);
+    onChange(next);
+  };
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm font-medium">{field.label}</p>
+      <ul className="space-y-3">
+        {rows.map((row, index) => (
+          <li key={index} className="space-y-3 rounded-lg border bg-muted/50 p-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {field.itemFields.map((itemField) => (
+                <ItemField
+                  key={itemField.name}
+                  field={itemField}
+                  id={`${idPrefix}-${field.name}-${index}-${itemField.name}`}
+                  value={row[itemField.name] ?? ""}
+                  onChange={(cell) => setCell(index, itemField.name, cell)}
+                />
+              ))}
+            </div>
+            <div className="flex justify-end gap-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="size-11"
+                aria-label={`Move ${field.itemLabel} ${index + 1} up`}
+                disabled={index === 0}
+                onClick={() => move(index, -1)}
+              >
+                <Icon icon={ArrowUp} />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="size-11"
+                aria-label={`Move ${field.itemLabel} ${index + 1} down`}
+                disabled={index === rows.length - 1}
+                onClick={() => move(index, 1)}
+              >
+                <Icon icon={ArrowDown} />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-11"
+                aria-label={`Remove ${field.itemLabel} ${index + 1}`}
+                onClick={() => onChange(rows.filter((_, i) => i !== index))}
+              >
+                <Icon icon={Trash2} />
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={rows.length >= field.max}
+        onClick={() => onChange([...rows, { ...field.newItem }])}
+      >
+        <Icon icon={Plus} size="sm" /> Add {field.itemLabel}
+      </Button>
+      {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
+    </div>
+  );
+}
 
 function FieldEditor({
   field,
   idPrefix,
   value,
   onChange,
+  mediaItems,
 }: {
   field: FieldDef;
   idPrefix: string;
   value: unknown;
-  onChange: (value: string) => void;
+  onChange: (value: unknown) => void;
+  mediaItems: MediaItem[];
 }) {
   const id = `${idPrefix}-${field.name}`;
   const text = typeof value === "string" ? value : "";
-  const hint = "hint" in field ? field.hint : undefined;
+
+  if (field.kind === "list") {
+    return <ListEditor field={field} idPrefix={idPrefix} value={value} onChange={onChange} />;
+  }
+
+  if (field.kind === "media") {
+    return (
+      <div className="space-y-2">
+        <MediaPicker
+          label={field.label}
+          value={text || null}
+          onChange={(mediaId) => onChange(mediaId ?? "")}
+          items={mediaItems}
+        />
+        {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-2">
@@ -58,20 +232,9 @@ function FieldEditor({
         />
       )}
       {field.kind === "select" && (
-        <select
-          id={id}
-          value={text}
-          onChange={(e) => onChange(e.target.value)}
-          className={`${controlClass} min-h-11`}
-        >
-          {field.options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <SelectControl id={id} value={text} options={field.options} onChange={onChange} />
       )}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
     </div>
   );
 }
@@ -80,9 +243,15 @@ interface PageBuilderProps {
   pageKey: string;
   initialBlocks: PageBlock[];
   publishedBlocks: PageBlock[];
+  mediaItems: MediaItem[];
 }
 
-export function PageBuilder({ pageKey, initialBlocks, publishedBlocks }: PageBuilderProps) {
+export function PageBuilder({
+  pageKey,
+  initialBlocks,
+  publishedBlocks,
+  mediaItems,
+}: PageBuilderProps) {
   const router = useRouter();
   const [blocks, setBlocks] = useState<PageBlock[]>(initialBlocks);
   const [savedDraft, setSavedDraft] = useState(JSON.stringify(initialBlocks));
@@ -105,7 +274,7 @@ export function PageBuilder({ pageKey, initialBlocks, publishedBlocks }: PageBui
   const update = (id: string, patch: Partial<PageBlock>) =>
     setBlocks((all) => all.map((block) => (block.id === id ? { ...block, ...patch } : block)));
 
-  const updateField = (block: PageBlock, name: string, value: string) =>
+  const updateField = (block: PageBlock, name: string, value: unknown) =>
     update(block.id, { data: { ...block.data, [name]: value } });
 
   const move = (index: number, delta: -1 | 1) =>
@@ -186,7 +355,9 @@ export function PageBuilder({ pageKey, initialBlocks, publishedBlocks }: PageBui
           const definition: BlockDefinition | null = isBlockType(block.type)
             ? blockDefinitions[block.type]
             : null;
-          const heading = typeof block.data.heading === "string" ? block.data.heading : "";
+          const summary = [block.data.heading, block.data.headline].find(
+            (value): value is string => typeof value === "string" && value !== "",
+          );
 
           return (
             <li key={block.id} className="rounded-xl border bg-card shadow-soft">
@@ -196,8 +367,8 @@ export function PageBuilder({ pageKey, initialBlocks, publishedBlocks }: PageBui
                   <span className="font-semibold">
                     {definition?.label ?? `Unknown (${block.type})`}
                   </span>
-                  {heading && (
-                    <span className="truncate text-sm text-muted-foreground">{heading}</span>
+                  {summary && (
+                    <span className="truncate text-sm text-muted-foreground">{summary}</span>
                   )}
                   {!block.visible && <Badge variant="outline">Hidden</Badge>}
                 </summary>
@@ -210,6 +381,7 @@ export function PageBuilder({ pageKey, initialBlocks, publishedBlocks }: PageBui
                       idPrefix={block.id}
                       value={block.data[field.name]}
                       onChange={(value) => updateField(block, field.name, value)}
+                      mediaItems={mediaItems}
                     />
                   ))}
 

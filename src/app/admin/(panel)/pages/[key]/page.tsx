@@ -1,6 +1,10 @@
+import { desc } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getDb } from "@/db";
+import { media } from "@/db/schema";
 import { requireUser } from "@/lib/auth/guards";
+import { toMediaItem } from "@/lib/media/service";
 import { getPageByKey } from "@/lib/pages/queries";
 import { PageBuilder } from "./page-builder";
 
@@ -13,6 +17,8 @@ export default async function EditPage({ params }: { params: Promise<{ key: stri
 
   const page = await getPageByKey(key);
   if (!page) notFound();
+
+  const mediaRows = await getDb().select().from(media).orderBy(desc(media.createdAt)).limit(200);
 
   return (
     <div className="space-y-6">
@@ -32,6 +38,7 @@ export default async function EditPage({ params }: { params: Promise<{ key: stri
         pageKey={page.key}
         initialBlocks={page.draftBlocks}
         publishedBlocks={page.publishedBlocks}
+        mediaItems={mediaRows.map(toMediaItem)}
       />
     </div>
   );

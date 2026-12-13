@@ -39,7 +39,7 @@ services:
       - "1025:1025"
 
   app:
-    profiles: ["app"]
+    #profiles: ["app"]
     container_name: bs-app
     build:
       context: ..

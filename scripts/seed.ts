@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { blockDefinitions } from "../src/lib/blocks/registry";
 import { count } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { getDb, getPool } from "../src/db";
@@ -453,6 +456,32 @@ async function seedNavigation() {
     .values(footer.map((item, position) => ({ menu: "footer" as const, ...item, position })));
 }
 
+async function seedHomeBlocks() {
+  const [home] = await db.select().from(s.pages).where(eq(s.pages.key, "home")).limit(1);
+  if (!home || home.draftBlocks.length > 0 || home.publishedBlocks.length > 0) {
+    console.log("- home sections: already set, skipped");
+    return;
+  }
+  console.log("+ home sections: seeding hero, feature strip and about");
+
+  const blocks = (["hero", "featureStrip", "about"] as const).map((type) => ({
+    id: randomUUID(),
+    type,
+    visible: true,
+    data: structuredClone(blockDefinitions[type].defaults) as Record<string, unknown>,
+  }));
+
+  await db
+    .update(s.pages)
+    .set({
+      draftBlocks: blocks,
+      publishedBlocks: blocks,
+      status: "published",
+      publishedAt: new Date(),
+    })
+    .where(eq(s.pages.id, home.id));
+}
+
 async function main() {
   console.log("Seeding demo data...");
   await seedSiteSettings();
@@ -463,6 +492,7 @@ async function main() {
   await seedFaqs();
   await seedNotices();
   await seedPages();
+  await seedHomeBlocks();
   await seedNavigation();
   console.log("Done.");
 }
