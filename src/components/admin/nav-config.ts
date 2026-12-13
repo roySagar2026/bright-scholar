@@ -22,7 +22,7 @@ export interface AdminNavItem {
 
 export const adminNav: AdminNavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard, ready: true },
-  { label: "Pages", href: "/admin/pages", icon: FileText, ready: false },
+  { label: "Pages", href: "/admin/pages", icon: FileText, ready: true },
   { label: "Collections", href: "/admin/collections", icon: Layers, ready: false },
   { label: "Navigation", href: "/admin/navigation", icon: ListTree, ready: true },
   { label: "Media", href: "/admin/media", icon: Images, ready: true },

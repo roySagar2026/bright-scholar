@@ -7,8 +7,6 @@ import { buildBrandCss } from "@/lib/site/format";
 import { getSiteSettings } from "@/lib/site/settings";
 import { QuickContactFromSettings } from "@/components/quick-contact/quick-contact-from-settings";
 
-export const dynamic = "force-dynamic";
-
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   return {
