@@ -1,9 +1,33 @@
 import { z } from "zod";
+import { ICON_NAMES, ICON_OPTIONS } from "./icon-names";
+
+interface BaseField {
+  name: string;
+  label: string;
+  hint?: string;
+}
+
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+export type ItemFieldDef =
+  | (BaseField & { kind: "text"; placeholder?: string })
+  | (BaseField & { kind: "select"; options: readonly SelectOption[] });
 
 export type FieldDef =
-  | { name: string; label: string; kind: "text"; placeholder?: string; hint?: string }
-  | { name: string; label: string; kind: "textarea"; rows?: number; hint?: string }
-  | { name: string; label: string; kind: "select"; options: { value: string; label: string }[] };
+  | (BaseField & { kind: "text"; placeholder?: string })
+  | (BaseField & { kind: "textarea"; rows?: number })
+  | (BaseField & { kind: "select"; options: readonly SelectOption[] })
+  | (BaseField & { kind: "media" })
+  | (BaseField & {
+      kind: "list";
+      itemLabel: string;
+      max: number;
+      itemFields: readonly ItemFieldDef[];
+      newItem: Record<string, string>;
+    });
 
 export interface BlockDefinition {
   label: string;
@@ -12,6 +36,20 @@ export interface BlockDefinition {
   defaults: Record<string, unknown>;
   fields: readonly FieldDef[];
 }
+
+const optionalLink = z
+  .string()
+  .trim()
+  .max(300, "Link is too long")
+  .refine(
+    (value) =>
+      value === "" ||
+      (value.startsWith("/") && !value.startsWith("//")) ||
+      /^https:\/\//i.test(value),
+    "Link must start with / (a page on this site) or https://",
+  );
+
+const optionalImage = z.union([z.uuid(), z.literal("")]);
 
 export const richTextSchema = z.object({
   heading: z.string().trim().max(120, "Heading must be 120 characters or fewer"),
@@ -34,7 +72,200 @@ export const quickContactRowSchema = z.object({
 });
 export type QuickContactRowData = z.infer<typeof quickContactRowSchema>;
 
+// ─── Hero ─────────────────────────────────────────────────────────────────────
+
+export const heroSchema = z.object({
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  headline: z
+    .string()
+    .trim()
+    .min(1, "Enter the main headline")
+    .max(80, "Headline must be 80 characters or fewer"),
+  highlight: z.string().trim().max(80, "Highlighted line must be 80 characters or fewer"),
+  text: z.string().trim().max(300, "Text must be 300 characters or fewer"),
+  primaryLabel: z.string().trim().max(30, "Button text must be 30 characters or fewer"),
+  primaryHref: optionalLink,
+  secondaryLabel: z.string().trim().max(30, "Button text must be 30 characters or fewer"),
+  secondaryHref: optionalLink,
+  imageId: optionalImage,
+});
+export type HeroData = z.infer<typeof heroSchema>;
+
+// ─── Feature strip ────────────────────────────────────────────────────────────
+
+export const featureStripSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        icon: z.enum(ICON_NAMES),
+        title: z
+          .string()
+          .trim()
+          .min(1, "Enter a title")
+          .max(40, "Title must be 40 characters or fewer"),
+        text: z.string().trim().max(80, "Text must be 80 characters or fewer"),
+      }),
+    )
+    .min(1, "Add at least one item")
+    .max(6, "At most 6 items"),
+});
+export type FeatureStripData = z.infer<typeof featureStripSchema>;
+
+// ─── About ────────────────────────────────────────────────────────────────────
+
+export const aboutSchema = z.object({
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(100, "Heading must be 100 characters or fewer"),
+  body: z.string().trim().max(1500, "Text must be 1500 characters or fewer"),
+  bullets: z
+    .array(
+      z.object({
+        text: z
+          .string()
+          .trim()
+          .min(1, "Enter the point")
+          .max(100, "Each point must be 100 characters or fewer"),
+      }),
+    )
+    .max(6, "At most 6 points"),
+  ctaLabel: z.string().trim().max(30, "Button text must be 30 characters or fewer"),
+  ctaHref: optionalLink,
+  callout: z.string().trim().max(60, "Callout must be 60 characters or fewer"),
+  imageId: optionalImage,
+});
+export type AboutData = z.infer<typeof aboutSchema>;
+
+// ─── registry ─────────────────────────────────────────────────────────────────
+
 export const blockDefinitions = {
+  hero: {
+    label: "Hero banner",
+    description:
+      "The big opening section with headline, two buttons and a photo. Use once, at the top.",
+    schema: heroSchema,
+    defaults: {
+      eyebrow: "Welcome to Bright Scholar",
+      headline: "Building Bright Minds",
+      highlight: "for a Better Tomorrow",
+      text: "We provide quality education in a safe, positive and inspiring environment in Cooch Behar, helping every child discover their potential.",
+      primaryLabel: "Explore Our School",
+      primaryHref: "/about",
+      secondaryLabel: "Contact Us",
+      secondaryHref: "/contact",
+      imageId: "",
+    } satisfies HeroData,
+    fields: [
+      { name: "eyebrow", label: "Small label above the headline", kind: "text" },
+      { name: "headline", label: "Headline (the page's main title)", kind: "text" },
+      { name: "highlight", label: "Highlighted second line (shown in gold)", kind: "text" },
+      { name: "text", label: "Short text", kind: "textarea", rows: 3 },
+      { name: "primaryLabel", label: "Main button text", kind: "text" },
+      {
+        name: "primaryHref",
+        label: "Main button link",
+        kind: "text",
+        placeholder: "/about",
+        hint: "A page on this site (starting with /) or a full https:// link.",
+      },
+      { name: "secondaryLabel", label: "Second button text", kind: "text" },
+      { name: "secondaryHref", label: "Second button link", kind: "text", placeholder: "/contact" },
+      {
+        name: "imageId",
+        label: "Photo",
+        kind: "media",
+        hint: "Portrait photos work best. Shown in an arch.",
+      },
+    ],
+  },
+  featureStrip: {
+    label: "Feature strip",
+    description: "A row of short highlights with icons. Place it right after the hero.",
+    schema: featureStripSchema,
+    defaults: {
+      items: [
+        {
+          icon: "GraduationCap",
+          title: "Quality Education",
+          text: "Strong academics and life skills",
+        },
+        {
+          icon: "ShieldCheck",
+          title: "Safe Environment",
+          text: "Your child's safety is our priority",
+        },
+        { icon: "Users", title: "Caring Teachers", text: "Passionate and dedicated staff" },
+        { icon: "Star", title: "Holistic Development", text: "Mind, body and character" },
+        { icon: "Handshake", title: "Parent Partnership", text: "Together for a brighter future" },
+      ],
+    } satisfies FeatureStripData,
+    fields: [
+      {
+        name: "items",
+        label: "Highlights",
+        kind: "list",
+        itemLabel: "highlight",
+        max: 6,
+        itemFields: [
+          { name: "icon", label: "Icon", kind: "select", options: ICON_OPTIONS },
+          { name: "title", label: "Title", kind: "text" },
+          { name: "text", label: "Short text", kind: "text" },
+        ],
+        newItem: { icon: "Star", title: "", text: "" },
+      },
+    ],
+  },
+  about: {
+    label: "About section",
+    description: "A welcome message with a photo, a short checklist and a button.",
+    schema: aboutSchema,
+    defaults: {
+      eyebrow: "About Us",
+      heading: "Welcome to Bright Scholar",
+      body: "Bright Scholar is committed to providing high-quality early education in Cooch Behar. Our goal is to create a nurturing environment where every child feels valued, encouraged and inspired to reach their full potential.",
+      bullets: [
+        { text: "Well-structured and modern curriculum" },
+        { text: "Focus on academics, character and confidence" },
+        { text: "Individual attention and personalised support" },
+      ],
+      ctaLabel: "Learn More",
+      ctaHref: "/about",
+      callout: "Small Steps, Big Dreams",
+      imageId: "",
+    } satisfies AboutData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      {
+        name: "body",
+        label: "Text",
+        kind: "textarea",
+        rows: 5,
+        hint: "Leave a blank line between paragraphs.",
+      },
+      {
+        name: "bullets",
+        label: "Checklist points",
+        kind: "list",
+        itemLabel: "point",
+        max: 6,
+        itemFields: [{ name: "text", label: "Point", kind: "text" }],
+        newItem: { text: "" },
+      },
+      { name: "ctaLabel", label: "Button text", kind: "text" },
+      { name: "ctaHref", label: "Button link", kind: "text", placeholder: "/about" },
+      { name: "callout", label: "Callout line on the photo", kind: "text" },
+      {
+        name: "imageId",
+        label: "Photo",
+        kind: "media",
+        hint: "Landscape or square photos work best. Shown in an arch.",
+      },
+    ],
+  },
   richText: {
     label: "Text section",
     description: "A heading with paragraphs and bullet points.",

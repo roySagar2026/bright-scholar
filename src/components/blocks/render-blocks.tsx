@@ -1,13 +1,37 @@
 import type { ReactNode } from "react";
 import type { PageBlock } from "@/db/schema";
+import { getBlockImages } from "@/lib/blocks/images";
+import { collectMediaIds } from "@/lib/blocks/media-ids";
 import { blockDefinitions, isBlockType } from "@/lib/blocks/registry";
+import { AboutBlock } from "./about-block";
+import { FeatureStripBlock } from "./feature-strip-block";
+import { HeroBlock } from "./hero-block";
 import { QuickContactRowBlock } from "./quick-contact-row-block";
 import { RichTextBlock } from "./rich-text-block";
+import type { BlockImages } from "./types";
 
-function renderBlock(block: PageBlock): ReactNode {
+function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean): ReactNode {
   if (!isBlockType(block.type)) return null;
 
   switch (block.type) {
+    case "hero": {
+      const parsed = blockDefinitions.hero.schema.safeParse(block.data);
+      return parsed.success ? (
+        <HeroBlock key={block.id} data={parsed.data} images={images} />
+      ) : null;
+    }
+    case "featureStrip": {
+      const parsed = blockDefinitions.featureStrip.schema.safeParse(block.data);
+      return parsed.success ? (
+        <FeatureStripBlock key={block.id} data={parsed.data} overlap={afterHero} />
+      ) : null;
+    }
+    case "about": {
+      const parsed = blockDefinitions.about.schema.safeParse(block.data);
+      return parsed.success ? (
+        <AboutBlock key={block.id} data={parsed.data} images={images} />
+      ) : null;
+    }
     case "richText": {
       const parsed = blockDefinitions.richText.schema.safeParse(block.data);
       return parsed.success ? <RichTextBlock key={block.id} data={parsed.data} /> : null;
@@ -19,17 +43,19 @@ function renderBlock(block: PageBlock): ReactNode {
   }
 }
 
-export function RenderBlocks({ blocks }: { blocks: PageBlock[] }) {
+export async function RenderBlocks({ blocks }: { blocks: PageBlock[] }) {
+  const visible = blocks.filter((block) => block.visible);
+  const images = await getBlockImages(collectMediaIds(visible));
+
   return (
     <>
-      {blocks
-        .filter((block) => block.visible)
-        .map((block) => {
-          const element = renderBlock(block);
-          if (element === null)
-            console.warn(`Skipped section ${block.id} (${block.type}): invalid or unknown`);
-          return element;
-        })}
+      {visible.map((block, index) => {
+        const afterHero = visible[index - 1]?.type === "hero";
+        const element = renderBlock(block, images, afterHero);
+        if (element === null)
+          console.warn(`Skipped section ${block.id} (${block.type}): invalid or unknown`);
+        return element;
+      })}
     </>
   );
 }

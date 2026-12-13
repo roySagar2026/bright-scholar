@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,
   images: {
+    localPatterns: [{ pathname: "/media/**" }],
     formats: ["image/avif", "image/webp"],
     remotePatterns: mediaBase
       ? [
