@@ -25,3 +25,9 @@ export function parseSimpleText(input: string): SimpleTextNode[] {
       return { type: "paragraph", text: lines.join("\n") };
     });
 }
+
+export function toParagraphs(input: string): string[] {
+  return parseSimpleText(input).map((node) =>
+    node.type === "list" ? node.items.join("\n") : node.text,
+  );
+}

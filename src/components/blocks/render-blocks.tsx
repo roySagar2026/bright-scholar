@@ -14,6 +14,9 @@ import { CtaBannerBlock } from "./cta-banner-block";
 import { FacilitiesBlock } from "./facilities-block";
 import { GalleryStripBlock } from "./gallery-strip-block";
 import { TestimonialsBlock } from "./testimonials-block";
+import { FounderStoryBlock } from "./founder-story-block";
+import { LeadershipBlock } from "./leadership-block";
+import { SchoolOverviewBlock } from "./school-overview-block";
 
 function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean): ReactNode {
   if (!isBlockType(block.type)) return null;
@@ -60,6 +63,20 @@ function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean):
     case "testimonialsSlider": {
       const parsed = blockDefinitions.testimonialsSlider.schema.safeParse(block.data);
       return parsed.success ? <TestimonialsBlock key={block.id} data={parsed.data} /> : null;
+    }
+    case "founderStory": {
+      const parsed = blockDefinitions.founderStory.schema.safeParse(block.data);
+      return parsed.success ? (
+        <FounderStoryBlock key={block.id} data={parsed.data} images={images} />
+      ) : null;
+    }
+    case "schoolOverview": {
+      const parsed = blockDefinitions.schoolOverview.schema.safeParse(block.data);
+      return parsed.success ? <SchoolOverviewBlock key={block.id} data={parsed.data} /> : null;
+    }
+    case "leadershipTeam": {
+      const parsed = blockDefinitions.leadershipTeam.schema.safeParse(block.data);
+      return parsed.success ? <LeadershipBlock key={block.id} data={parsed.data} /> : null;
     }
     case "richText": {
       const parsed = blockDefinitions.richText.schema.safeParse(block.data);
