@@ -21,6 +21,7 @@ export type FieldDef =
   | (BaseField & { kind: "textarea"; rows?: number })
   | (BaseField & { kind: "select"; options: readonly SelectOption[] })
   | (BaseField & { kind: "media" })
+  | (BaseField & { kind: "mediaList"; max: number })
   | (BaseField & {
       kind: "list";
       itemLabel: string;
@@ -182,6 +183,33 @@ export const ctaBannerSchema = z.object({
   imageId: optionalImage,
 });
 export type CtaBannerData = z.infer<typeof ctaBannerSchema>;
+
+// ─── Gallery strip, Testimonials slider ───────────────────────────────────────
+
+export const galleryStripSchema = z.object({
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(100, "Heading must be 100 characters or fewer"),
+  intro: z.string().trim().max(300, "Intro must be 300 characters or fewer"),
+  photos: z.array(z.uuid()).max(8, "At most 8 photos"),
+  ctaLabel: z.string().trim().max(30, "Button text must be 30 characters or fewer"),
+  ctaHref: optionalLink,
+});
+export type GalleryStripData = z.infer<typeof galleryStripSchema>;
+
+export const testimonialsSliderSchema = z.object({
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(100, "Heading must be 100 characters or fewer"),
+  intro: z.string().trim().max(300, "Intro must be 300 characters or fewer"),
+});
+export type TestimonialsSliderData = z.infer<typeof testimonialsSliderSchema>;
 
 // ─── registry ─────────────────────────────────────────────────────────────────
 
@@ -367,6 +395,50 @@ export const blockDefinitions = {
         kind: "media",
         hint: "Landscape photos work best.",
       },
+    ],
+  },
+
+  galleryStrip: {
+    label: "Photo gallery strip",
+    description:
+      "A row of photos you choose from the media library, with a link to the full gallery.",
+    schema: galleryStripSchema,
+    defaults: {
+      eyebrow: "Gallery",
+      heading: "Life at Bright Scholar",
+      intro: "A glimpse of everyday moments on our campus.",
+      photos: [],
+      ctaLabel: "View All Photos",
+      ctaHref: "/gallery",
+    } satisfies GalleryStripData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+      {
+        name: "photos",
+        label: "Photos",
+        kind: "mediaList",
+        max: 8,
+        hint: "Up to 8 photos, shown in this order. Square crops work best.",
+      },
+      { name: "ctaLabel", label: "Button text (leave empty for no button)", kind: "text" },
+      { name: "ctaHref", label: "Button link", kind: "text", placeholder: "/gallery" },
+    ],
+  },
+  testimonialsSlider: {
+    label: "Parent testimonials slider",
+    description: "A slider of your visible Testimonials. The reviews are managed as a collection.",
+    schema: testimonialsSliderSchema,
+    defaults: {
+      eyebrow: "Parent Voices",
+      heading: "What Parents Say",
+      intro: "",
+    } satisfies TestimonialsSliderData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text (optional)", kind: "textarea", rows: 2 },
     ],
   },
 

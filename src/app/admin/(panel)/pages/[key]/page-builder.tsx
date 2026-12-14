@@ -21,6 +21,7 @@ import {
 } from "@/lib/blocks/registry";
 import type { MediaItem } from "@/lib/media/types";
 import { discardDraftAction, publishPageAction, saveDraftAction } from "../actions";
+import { MediaMultiPicker } from "@/components/admin/media-multi-picker";
 
 const controlClass =
   "border-input bg-background w-full rounded-md border px-3 text-sm focus-visible:outline-2";
@@ -205,6 +206,22 @@ function FieldEditor({
           value={text || null}
           onChange={(mediaId) => onChange(mediaId ?? "")}
           items={mediaItems}
+        />
+        {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
+      </div>
+    );
+  }
+
+  if (field.kind === "mediaList") {
+    const ids = Array.isArray(value) ? (value as string[]) : [];
+    return (
+      <div className="space-y-2">
+        <MediaMultiPicker
+          label={field.label}
+          value={ids}
+          onChange={onChange}
+          items={mediaItems}
+          max={field.max}
         />
         {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
       </div>

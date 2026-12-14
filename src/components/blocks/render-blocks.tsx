@@ -12,6 +12,8 @@ import type { BlockImages } from "./types";
 import { ClassesBlock } from "./classes-block";
 import { CtaBannerBlock } from "./cta-banner-block";
 import { FacilitiesBlock } from "./facilities-block";
+import { GalleryStripBlock } from "./gallery-strip-block";
+import { TestimonialsBlock } from "./testimonials-block";
 
 function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean): ReactNode {
   if (!isBlockType(block.type)) return null;
@@ -48,6 +50,16 @@ function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean):
       return parsed.success ? (
         <CtaBannerBlock key={block.id} data={parsed.data} images={images} />
       ) : null;
+    }
+    case "galleryStrip": {
+      const parsed = blockDefinitions.galleryStrip.schema.safeParse(block.data);
+      return parsed.success ? (
+        <GalleryStripBlock key={block.id} data={parsed.data} images={images} />
+      ) : null;
+    }
+    case "testimonialsSlider": {
+      const parsed = blockDefinitions.testimonialsSlider.schema.safeParse(block.data);
+      return parsed.success ? <TestimonialsBlock key={block.id} data={parsed.data} /> : null;
     }
     case "richText": {
       const parsed = blockDefinitions.richText.schema.safeParse(block.data);

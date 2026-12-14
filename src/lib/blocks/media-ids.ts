@@ -6,9 +6,15 @@ export function collectMediaIds(blocks: PageBlock[]): string[] {
   for (const block of blocks) {
     if (!isBlockType(block.type)) continue;
     for (const field of blockDefinitions[block.type].fields) {
-      if (field.kind !== "media") continue;
       const value = block.data[field.name];
-      if (typeof value === "string" && value !== "") ids.add(value);
+      if (field.kind === "media" && typeof value === "string" && value !== "") {
+        ids.add(value);
+      }
+      if (field.kind === "mediaList" && Array.isArray(value)) {
+        for (const id of value) {
+          if (typeof id === "string" && id !== "") ids.add(id);
+        }
+      }
     }
   }
   return [...ids];
