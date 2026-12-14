@@ -9,6 +9,9 @@ import { HeroBlock } from "./hero-block";
 import { QuickContactRowBlock } from "./quick-contact-row-block";
 import { RichTextBlock } from "./rich-text-block";
 import type { BlockImages } from "./types";
+import { ClassesBlock } from "./classes-block";
+import { CtaBannerBlock } from "./cta-banner-block";
+import { FacilitiesBlock } from "./facilities-block";
 
 function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean): ReactNode {
   if (!isBlockType(block.type)) return null;
@@ -30,6 +33,20 @@ function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean):
       const parsed = blockDefinitions.about.schema.safeParse(block.data);
       return parsed.success ? (
         <AboutBlock key={block.id} data={parsed.data} images={images} />
+      ) : null;
+    }
+    case "facilitiesGrid": {
+      const parsed = blockDefinitions.facilitiesGrid.schema.safeParse(block.data);
+      return parsed.success ? <FacilitiesBlock key={block.id} data={parsed.data} /> : null;
+    }
+    case "classesShowcase": {
+      const parsed = blockDefinitions.classesShowcase.schema.safeParse(block.data);
+      return parsed.success ? <ClassesBlock key={block.id} data={parsed.data} /> : null;
+    }
+    case "ctaBanner": {
+      const parsed = blockDefinitions.ctaBanner.schema.safeParse(block.data);
+      return parsed.success ? (
+        <CtaBannerBlock key={block.id} data={parsed.data} images={images} />
       ) : null;
     }
     case "richText": {

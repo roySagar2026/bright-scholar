@@ -6,14 +6,19 @@ import { blockDefinitions } from "./registry";
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 describe("block defaults", () => {
-  it.each(["hero", "featureStrip", "about", "quickContactRow"] as const)(
-    "%s defaults pass their own schema",
-    (type) => {
-      expect(blockDefinitions[type].schema.safeParse(blockDefinitions[type].defaults).success).toBe(
-        true,
-      );
-    },
-  );
+  it.each([
+    "hero",
+    "featureStrip",
+    "about",
+    "facilitiesGrid",
+    "classesShowcase",
+    "ctaBanner",
+    "quickContactRow",
+  ] as const)("%s defaults pass their own schema", (type) => {
+    expect(blockDefinitions[type].schema.safeParse(blockDefinitions[type].defaults).success).toBe(
+      true,
+    );
+  });
 });
 
 describe("hero validation", () => {
