@@ -211,6 +211,68 @@ export const testimonialsSliderSchema = z.object({
 });
 export type TestimonialsSliderData = z.infer<typeof testimonialsSliderSchema>;
 
+// ─── About page sections ──────────────────────────────────────────────────────
+
+export const founderStorySchema = z.object({
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(100, "Heading must be 100 characters or fewer"),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Write the story")
+    .max(3000, "Story must be 3000 characters or fewer"),
+  founderName: z.string().trim().max(80, "Name must be 80 characters or fewer"),
+  founderRole: z.string().trim().max(80, "Role must be 80 characters or fewer"),
+  purposeTitle: z.string().trim().max(60, "Title must be 60 characters or fewer"),
+  purposeText: z.string().trim().max(600, "Purpose must be 600 characters or fewer"),
+  imageId: optionalImage,
+});
+export type FounderStoryData = z.infer<typeof founderStorySchema>;
+
+export const schoolOverviewSchema = z.object({
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(100, "Heading must be 100 characters or fewer"),
+  body: z.string().trim().max(2000, "Text must be 2000 characters or fewer"),
+  mission: z.string().trim().max(400, "Mission must be 400 characters or fewer"),
+  vision: z.string().trim().max(400, "Vision must be 400 characters or fewer"),
+  stats: z
+    .array(
+      z.object({
+        value: z
+          .string()
+          .trim()
+          .min(1, "Enter the number")
+          .max(12, "Number must be 12 characters or fewer"),
+        label: z
+          .string()
+          .trim()
+          .min(1, "Enter the label")
+          .max(40, "Label must be 40 characters or fewer"),
+      }),
+    )
+    .max(4, "At most 4 highlights"),
+});
+export type SchoolOverviewData = z.infer<typeof schoolOverviewSchema>;
+
+export const leadershipTeamSchema = z.object({
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(100, "Heading must be 100 characters or fewer"),
+  intro: z.string().trim().max(300, "Intro must be 300 characters or fewer"),
+});
+export type LeadershipTeamData = z.infer<typeof leadershipTeamSchema>;
+
 // ─── registry ─────────────────────────────────────────────────────────────────
 
 export const blockDefinitions = {
@@ -439,6 +501,104 @@ export const blockDefinitions = {
       { name: "eyebrow", label: "Small label", kind: "text" },
       { name: "heading", label: "Heading", kind: "text" },
       { name: "intro", label: "Intro text (optional)", kind: "textarea", rows: 2 },
+    ],
+  },
+
+  founderStory: {
+    label: "Founder story",
+    description:
+      "Who started the school and why: story, photo and purpose. Use near the top of About Us.",
+    schema: founderStorySchema,
+    defaults: {
+      eyebrow: "Our Story",
+      heading: "How Bright Scholar Began",
+      body: "This is demo text. Replace it with the real story: who started the school, when, and what inspired them.\n\nTell parents about the early days, the first students and the values the school was built on.",
+      founderName: "Founder Name",
+      founderRole: "Founder and Chairperson",
+      purposeTitle: "Why we exist",
+      purposeText:
+        "Demo text. Describe the purpose of the school in one or two sentences, for example giving every child a joyful, safe and strong start to learning.",
+      imageId: "",
+    } satisfies FounderStoryData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      {
+        name: "body",
+        label: "Story",
+        kind: "textarea",
+        rows: 8,
+        hint: "Leave a blank line between paragraphs.",
+      },
+      { name: "founderName", label: "Founder's name", kind: "text" },
+      { name: "founderRole", label: "Founder's role", kind: "text" },
+      { name: "purposeTitle", label: "Purpose box title", kind: "text" },
+      { name: "purposeText", label: "Purpose box text", kind: "textarea", rows: 3 },
+      {
+        name: "imageId",
+        label: "Founder photo",
+        kind: "media",
+        hint: "Portrait photos work best. Shown in an arch.",
+      },
+    ],
+  },
+  schoolOverview: {
+    label: "School overview",
+    description: "About the school: description, Mission, Vision and a few highlights.",
+    schema: schoolOverviewSchema,
+    defaults: {
+      eyebrow: "About The School",
+      heading: "A Place Where Children Grow",
+      body: "Bright Scholar is a school in Cooch Behar for children from Play Group to Standard II. Our classrooms are warm, our teachers are caring, and every day mixes learning with play.\n\nDemo text: replace this with your own description of the school.",
+      mission:
+        "To give every child a safe, joyful and well-structured start to learning, built on care, curiosity and good character.",
+      vision:
+        "To be a school families trust, where children grow into confident, kind and capable learners.",
+      stats: [
+        { value: "5", label: "Classes offered" },
+        { value: "2+", label: "Starting age (years)" },
+        { value: "7", label: "Campus facilities" },
+      ],
+    } satisfies SchoolOverviewData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      {
+        name: "body",
+        label: "Description",
+        kind: "textarea",
+        rows: 6,
+        hint: "Leave a blank line between paragraphs.",
+      },
+      { name: "mission", label: "Mission", kind: "textarea", rows: 3 },
+      { name: "vision", label: "Vision", kind: "textarea", rows: 3 },
+      {
+        name: "stats",
+        label: "Highlights (numbers)",
+        kind: "list",
+        itemLabel: "highlight",
+        max: 4,
+        itemFields: [
+          { name: "value", label: "Number", kind: "text", placeholder: "5" },
+          { name: "label", label: "Label", kind: "text", placeholder: "Classes offered" },
+        ],
+        newItem: { value: "", label: "" },
+      },
+    ],
+  },
+  leadershipTeam: {
+    label: "Leadership team",
+    description: "The people who run the school. Loaded from the Staff screen (Leadership group).",
+    schema: leadershipTeamSchema,
+    defaults: {
+      eyebrow: "Our Leadership",
+      heading: "The People Behind Our School",
+      intro: "Meet the team that guides Bright Scholar every day.",
+    } satisfies LeadershipTeamData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
     ],
   },
 

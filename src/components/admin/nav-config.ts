@@ -10,6 +10,7 @@ import {
   Settings,
   Users,
   ListTree,
+  UserRound,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -25,6 +26,7 @@ export const adminNav: AdminNavItem[] = [
   { label: "Pages", href: "/admin/pages", icon: FileText, ready: true },
   { label: "Collections", href: "/admin/collections", icon: Layers, ready: false },
   { label: "Navigation", href: "/admin/navigation", icon: ListTree, ready: true },
+  { label: "Staff", href: "/admin/staff", icon: UserRound, ready: true },
   { label: "Media", href: "/admin/media", icon: Images, ready: true },
   { label: "Inquiries", href: "/admin/inquiries", icon: Inbox, ready: false },
   { label: "SEO and redirects", href: "/admin/seo", icon: Search, ready: false },

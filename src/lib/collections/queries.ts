@@ -1,8 +1,8 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, and } from "drizzle-orm";
 import { cache } from "react";
 import { getDb } from "@/db";
-import { classes, facilities, testimonials } from "@/db/schema";
+import { classes, facilities, staff, testimonials } from "@/db/schema";
 
 export const getVisibleFacilities = cache(async () => {
   try {
@@ -39,6 +39,19 @@ export const getVisibleTestimonials = cache(async () => {
       .orderBy(asc(testimonials.position));
   } catch (error) {
     console.error("Failed to load testimonials", error);
+    return [];
+  }
+});
+
+export const getLeadershipStaff = cache(async () => {
+  try {
+    return await getDb()
+      .select()
+      .from(staff)
+      .where(and(eq(staff.isVisible, true), eq(staff.group, "leadership")))
+      .orderBy(asc(staff.position));
+  } catch (error) {
+    console.error("Failed to load staff", error);
     return [];
   }
 });

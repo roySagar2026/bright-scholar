@@ -15,6 +15,9 @@ describe("block defaults", () => {
     "ctaBanner",
     "galleryStrip",
     "testimonialsSlider",
+    "founderStory",
+    "schoolOverview",
+    "leadershipTeam",
     "quickContactRow",
   ] as const)("%s defaults pass their own schema", (type) => {
     expect(blockDefinitions[type].schema.safeParse(blockDefinitions[type].defaults).success).toBe(
@@ -136,5 +139,29 @@ describe("galleryStrip", () => {
       },
     ];
     expect(collectMediaIds(blocks).sort()).toEqual([uuid(30), uuid(31)]);
+  });
+});
+
+describe("about page sections", () => {
+  const one = (type: string, data: Record<string, unknown>) => [
+    { id: uuid(1), type, visible: true, data },
+  ];
+
+  it("requires the founder story text", () => {
+    const base = blockDefinitions.founderStory.defaults;
+    expect(parseBlocks(one("founderStory", { ...base, body: "  " })).ok).toBe(false);
+  });
+
+  it("collects the founder photo id", () => {
+    const base = blockDefinitions.founderStory.defaults;
+    expect(collectMediaIds(one("founderStory", { ...base, imageId: uuid(40) }))).toEqual([
+      uuid(40),
+    ]);
+  });
+
+  it("limits school overview highlights to 4", () => {
+    const base = blockDefinitions.schoolOverview.defaults;
+    const five = Array.from({ length: 5 }, (_, i) => ({ value: String(i), label: "x" }));
+    expect(parseBlocks(one("schoolOverview", { ...base, stats: five })).ok).toBe(false);
   });
 });

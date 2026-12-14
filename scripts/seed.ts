@@ -493,6 +493,32 @@ async function seedHomeBlocks() {
     .where(eq(s.pages.id, home.id));
 }
 
+async function seedAboutBlocks() {
+  const [about] = await db.select().from(s.pages).where(eq(s.pages.key, "about")).limit(1);
+  if (!about || about.draftBlocks.length > 0 || about.publishedBlocks.length > 0) {
+    console.log("- about sections: already set, skipped");
+    return;
+  }
+  console.log("+ about sections: seeding founder story, school overview and leadership");
+
+  const blocks = (["founderStory", "schoolOverview", "leadershipTeam"] as const).map((type) => ({
+    id: randomUUID(),
+    type,
+    visible: true,
+    data: structuredClone(blockDefinitions[type].defaults) as Record<string, unknown>,
+  }));
+
+  await db
+    .update(s.pages)
+    .set({
+      draftBlocks: blocks,
+      publishedBlocks: blocks,
+      status: "published",
+      publishedAt: new Date(),
+    })
+    .where(eq(s.pages.id, about.id));
+}
+
 async function main() {
   console.log("Seeding demo data...");
   await seedSiteSettings();
@@ -504,6 +530,7 @@ async function main() {
   await seedNotices();
   await seedPages();
   await seedHomeBlocks();
+  await seedAboutBlocks();
   await seedNavigation();
   console.log("Done.");
 }
