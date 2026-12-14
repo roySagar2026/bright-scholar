@@ -139,6 +139,50 @@ export const aboutSchema = z.object({
 });
 export type AboutData = z.infer<typeof aboutSchema>;
 
+// ─── Facilities grid, Classes showcase (content comes from collections) ───────
+
+const sectionIntroShape = {
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(100, "Heading must be 100 characters or fewer"),
+  intro: z.string().trim().max(300, "Intro must be 300 characters or fewer"),
+  ctaLabel: z.string().trim().max(30, "Button text must be 30 characters or fewer"),
+  ctaHref: optionalLink,
+};
+
+export const facilitiesGridSchema = z.object(sectionIntroShape);
+export type FacilitiesGridData = z.infer<typeof facilitiesGridSchema>;
+
+export const classesShowcaseSchema = z.object(sectionIntroShape);
+export type ClassesShowcaseData = z.infer<typeof classesShowcaseSchema>;
+
+const sectionIntroFields = [
+  { name: "eyebrow", label: "Small label", kind: "text" },
+  { name: "heading", label: "Heading", kind: "text" },
+  { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+  { name: "ctaLabel", label: "Button text (leave empty for no button)", kind: "text" },
+  { name: "ctaHref", label: "Button link", kind: "text", placeholder: "/facilities" },
+] as const satisfies readonly FieldDef[];
+
+// ─── Call-to-action banner ────────────────────────────────────────────────────
+
+export const ctaBannerSchema = z.object({
+  badge: z.string().trim().max(30, "Pill text must be 30 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(80, "Heading must be 80 characters or fewer"),
+  text: z.string().trim().max(200, "Text must be 200 characters or fewer"),
+  buttonLabel: z.string().trim().max(30, "Button text must be 30 characters or fewer"),
+  buttonHref: optionalLink,
+  imageId: optionalImage,
+});
+export type CtaBannerData = z.infer<typeof ctaBannerSchema>;
+
 // ─── registry ─────────────────────────────────────────────────────────────────
 
 export const blockDefinitions = {
@@ -266,6 +310,66 @@ export const blockDefinitions = {
       },
     ],
   },
+
+  facilitiesGrid: {
+    label: "Facilities grid",
+    description:
+      "An icon grid of your visible Facilities. The list itself is managed as a collection.",
+    schema: facilitiesGridSchema,
+    defaults: {
+      eyebrow: "Campus",
+      heading: "Our Facilities",
+      intro: "Everything your child needs to learn, play and feel safe.",
+      ctaLabel: "See All Facilities",
+      ctaHref: "/facilities",
+    } satisfies FacilitiesGridData,
+    fields: sectionIntroFields,
+  },
+  classesShowcase: {
+    label: "Classes showcase",
+    description:
+      "Cards for each visible Class with its age group. The list is managed as a collection.",
+    schema: classesShowcaseSchema,
+    defaults: {
+      eyebrow: "Classes",
+      heading: "Our Classes",
+      intro:
+        "We welcome children from 2 years old, with a gentle, well-planned path from Play Group to Standard II.",
+      ctaLabel: "View Courses and Fees",
+      ctaHref: "/academics/course",
+    } satisfies ClassesShowcaseData,
+    fields: [
+      ...sectionIntroFields.slice(0, 4),
+      { name: "ctaHref", label: "Button link", kind: "text", placeholder: "/academics/course" },
+    ],
+  },
+  ctaBanner: {
+    label: "Call-to-action banner",
+    description: "A bold navy banner with a message and a button, such as Admissions Open.",
+    schema: ctaBannerSchema,
+    defaults: {
+      badge: "New session",
+      heading: "Admissions Open",
+      text: "Limited seats are available for the upcoming academic session.",
+      buttonLabel: "Apply Now",
+      buttonHref: "/admissions",
+      imageId: "",
+    } satisfies CtaBannerData,
+    fields: [
+      { name: "badge", label: "Small pill (optional)", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "text", label: "Text", kind: "textarea", rows: 2 },
+      { name: "buttonLabel", label: "Button text", kind: "text" },
+      { name: "buttonHref", label: "Button link", kind: "text", placeholder: "/admissions" },
+      {
+        name: "imageId",
+        label: "Photo (optional)",
+        kind: "media",
+        hint: "Landscape photos work best.",
+      },
+    ],
+  },
+
   richText: {
     label: "Text section",
     description: "A heading with paragraphs and bullet points.",
