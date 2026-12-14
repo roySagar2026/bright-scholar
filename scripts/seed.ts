@@ -462,11 +462,19 @@ async function seedHomeBlocks() {
     console.log("- home sections: already set, skipped");
     return;
   }
-  console.log(
-    "+ home sections: seeding hero, feature strip, about, facilities, classes and banner",
-  );
+  console.log("+ home sections: seeding all home page sections");
+
   const blocks = (
-    ["hero", "featureStrip", "about", "facilitiesGrid", "classesShowcase", "ctaBanner"] as const
+    [
+      "hero",
+      "featureStrip",
+      "about",
+      "facilitiesGrid",
+      "classesShowcase",
+      "ctaBanner",
+      "galleryStrip",
+      "testimonialsSlider",
+    ] as const
   ).map((type) => ({
     id: randomUUID(),
     type,

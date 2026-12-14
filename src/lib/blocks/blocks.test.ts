@@ -13,6 +13,8 @@ describe("block defaults", () => {
     "facilitiesGrid",
     "classesShowcase",
     "ctaBanner",
+    "galleryStrip",
+    "testimonialsSlider",
     "quickContactRow",
   ] as const)("%s defaults pass their own schema", (type) => {
     expect(blockDefinitions[type].schema.safeParse(blockDefinitions[type].defaults).success).toBe(
@@ -105,5 +107,34 @@ describe("collectMediaIds", () => {
         { id: uuid(1), type: "mystery", visible: true, data: { imageId: uuid(9) } },
       ]),
     ).toEqual([]);
+  });
+});
+
+describe("galleryStrip", () => {
+  const base = blockDefinitions.galleryStrip.defaults;
+  const block = (data: Record<string, unknown>) => [
+    { id: uuid(1), type: "galleryStrip", visible: true, data },
+  ];
+
+  it("accepts up to 8 photos and rejects more", () => {
+    const eight = Array.from({ length: 8 }, (_, i) => uuid(20 + i));
+    expect(parseBlocks(block({ ...base, photos: eight })).ok).toBe(true);
+    expect(parseBlocks(block({ ...base, photos: [...eight, uuid(99)] })).ok).toBe(false);
+  });
+
+  it("rejects photo ids that are not UUIDs", () => {
+    expect(parseBlocks(block({ ...base, photos: ["nope"] })).ok).toBe(false);
+  });
+
+  it("collects every photo id for loading", () => {
+    const blocks = [
+      {
+        id: uuid(1),
+        type: "galleryStrip",
+        visible: true,
+        data: { ...base, photos: [uuid(30), uuid(31), uuid(30)] },
+      },
+    ];
+    expect(collectMediaIds(blocks).sort()).toEqual([uuid(30), uuid(31)]);
   });
 });
