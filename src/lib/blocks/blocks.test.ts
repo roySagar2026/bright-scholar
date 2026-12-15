@@ -19,6 +19,10 @@ describe("block defaults", () => {
     "schoolOverview",
     "leadershipTeam",
     "quickContactRow",
+    "photoSlider",
+    "courseDetails",
+    "feeStructure",
+    "syllabusAccordion",
   ] as const)("%s defaults pass their own schema", (type) => {
     expect(blockDefinitions[type].schema.safeParse(blockDefinitions[type].defaults).success).toBe(
       true,
@@ -163,5 +167,30 @@ describe("about page sections", () => {
     const base = blockDefinitions.schoolOverview.defaults;
     const five = Array.from({ length: 5 }, (_, i) => ({ value: String(i), label: "x" }));
     expect(parseBlocks(one("schoolOverview", { ...base, stats: five })).ok).toBe(false);
+  });
+});
+
+describe("photoSlider", () => {
+  const base = blockDefinitions.photoSlider.defaults;
+  const block = (data: Record<string, unknown>) => [
+    { id: uuid(1), type: "photoSlider", visible: true, data },
+  ];
+
+  it("allows an empty slider and up to 6 photos", () => {
+    expect(parseBlocks(block(base)).ok).toBe(true);
+    const six = Array.from({ length: 6 }, (_, i) => uuid(50 + i));
+    expect(parseBlocks(block({ ...base, photos: six })).ok).toBe(true);
+    expect(parseBlocks(block({ ...base, photos: [...six, uuid(99)] })).ok).toBe(false);
+  });
+
+  it("only accepts on or off for autoplay", () => {
+    expect(parseBlocks(block({ ...base, autoplay: "yes" })).ok).toBe(false);
+  });
+
+  it("collects slider photo ids", () => {
+    expect(collectMediaIds(block({ ...base, photos: [uuid(60), uuid(61)] })).sort()).toEqual([
+      uuid(60),
+      uuid(61),
+    ]);
   });
 });

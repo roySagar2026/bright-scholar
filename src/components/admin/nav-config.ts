@@ -11,6 +11,7 @@ import {
   Users,
   ListTree,
   UserRound,
+  GraduationCap,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -24,6 +25,7 @@ export interface AdminNavItem {
 export const adminNav: AdminNavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard, ready: true },
   { label: "Pages", href: "/admin/pages", icon: FileText, ready: true },
+  { label: "Classes and fees", href: "/admin/classes", icon: GraduationCap, ready: true },
   { label: "Collections", href: "/admin/collections", icon: Layers, ready: false },
   { label: "Navigation", href: "/admin/navigation", icon: ListTree, ready: true },
   { label: "Staff", href: "/admin/staff", icon: UserRound, ready: true },

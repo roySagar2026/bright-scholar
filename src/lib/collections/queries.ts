@@ -1,8 +1,15 @@
 import "server-only";
-import { asc, eq, and } from "drizzle-orm";
+import { asc, eq, and, inArray } from "drizzle-orm";
 import { cache } from "react";
 import { getDb } from "@/db";
-import { classes, facilities, staff, testimonials } from "@/db/schema";
+import {
+  classes,
+  facilities,
+  staff,
+  testimonials,
+  classSyllabusSubjects,
+  classFeeItems,
+} from "@/db/schema";
 
 export const getVisibleFacilities = cache(async () => {
   try {
@@ -52,6 +59,63 @@ export const getLeadershipStaff = cache(async () => {
       .orderBy(asc(staff.position));
   } catch (error) {
     console.error("Failed to load staff", error);
+    return [];
+  }
+});
+
+export const getClassesWithFees = cache(async () => {
+  try {
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(classes)
+      .where(eq(classes.isVisible, true))
+      .orderBy(asc(classes.position));
+    if (rows.length === 0) return [];
+
+    const items = await db
+      .select()
+      .from(classFeeItems)
+      .where(
+        inArray(
+          classFeeItems.classId,
+          rows.map((row) => row.id),
+        ),
+      )
+      .orderBy(asc(classFeeItems.position));
+    return rows.map((row) => ({ ...row, fees: items.filter((item) => item.classId === row.id) }));
+  } catch (error) {
+    console.error("Failed to load fees", error);
+    return [];
+  }
+});
+
+export const getClassesWithSyllabus = cache(async () => {
+  try {
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(classes)
+      .where(eq(classes.isVisible, true))
+      .orderBy(asc(classes.position));
+    if (rows.length === 0) return [];
+
+    const subjects = await db
+      .select()
+      .from(classSyllabusSubjects)
+      .where(
+        inArray(
+          classSyllabusSubjects.classId,
+          rows.map((row) => row.id),
+        ),
+      )
+      .orderBy(asc(classSyllabusSubjects.position));
+    return rows.map((row) => ({
+      ...row,
+      subjects: subjects.filter((subject) => subject.classId === row.id),
+    }));
+  } catch (error) {
+    console.error("Failed to load syllabus", error);
     return [];
   }
 });
