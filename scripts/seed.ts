@@ -519,6 +519,41 @@ async function seedAboutBlocks() {
     .where(eq(s.pages.id, about.id));
 }
 
+async function seedAcademicsBlocks() {
+  const setups: [
+    string,
+    ("photoSlider" | "courseDetails" | "feeStructure" | "syllabusAccordion")[],
+  ][] = [
+    ["academics-course", ["photoSlider", "courseDetails"]],
+    ["academics-fees", ["photoSlider", "feeStructure"]],
+    ["academics-syllabus", ["photoSlider", "syllabusAccordion"]],
+  ];
+
+  for (const [key, types] of setups) {
+    const [page] = await db.select().from(s.pages).where(eq(s.pages.key, key)).limit(1);
+    if (!page || page.draftBlocks.length > 0 || page.publishedBlocks.length > 0) {
+      console.log(`- ${key} sections: already set, skipped`);
+      continue;
+    }
+    console.log(`+ ${key} sections: seeding`);
+    const blocks = types.map((type) => ({
+      id: randomUUID(),
+      type,
+      visible: true,
+      data: structuredClone(blockDefinitions[type].defaults) as Record<string, unknown>,
+    }));
+    await db
+      .update(s.pages)
+      .set({
+        draftBlocks: blocks,
+        publishedBlocks: blocks,
+        status: "published",
+        publishedAt: new Date(),
+      })
+      .where(eq(s.pages.id, page.id));
+  }
+}
+
 async function main() {
   console.log("Seeding demo data...");
   await seedSiteSettings();
@@ -531,6 +566,7 @@ async function main() {
   await seedPages();
   await seedHomeBlocks();
   await seedAboutBlocks();
+  await seedAcademicsBlocks();
   await seedNavigation();
   console.log("Done.");
 }

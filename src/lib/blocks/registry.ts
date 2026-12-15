@@ -273,6 +273,40 @@ export const leadershipTeamSchema = z.object({
 });
 export type LeadershipTeamData = z.infer<typeof leadershipTeamSchema>;
 
+// ─── Academics sections ───────────────────────────────────────────────────────
+
+export const photoSliderSchema = z.object({
+  photos: z.array(z.uuid()).max(6, "At most 6 photos"),
+  caption: z.string().trim().max(80, "Caption must be 80 characters or fewer"),
+  autoplay: z.enum(["on", "off"]),
+});
+export type PhotoSliderData = z.infer<typeof photoSliderSchema>;
+
+const academicsIntro = {
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(100, "Heading must be 100 characters or fewer"),
+  intro: z.string().trim().max(300, "Intro must be 300 characters or fewer"),
+};
+
+export const courseDetailsSchema = z.object(academicsIntro);
+export type CourseDetailsData = z.infer<typeof courseDetailsSchema>;
+
+export const feeStructureSchema = z.object({
+  ...academicsIntro,
+  note: z.string().trim().max(400, "Note must be 400 characters or fewer"),
+});
+export type FeeStructureData = z.infer<typeof feeStructureSchema>;
+
+export const syllabusAccordionSchema = z.object({
+  ...academicsIntro,
+  note: z.string().trim().max(400, "Note must be 400 characters or fewer"),
+});
+export type SyllabusAccordionData = z.infer<typeof syllabusAccordionSchema>;
+
 // ─── registry ─────────────────────────────────────────────────────────────────
 
 export const blockDefinitions = {
@@ -599,6 +633,83 @@ export const blockDefinitions = {
       { name: "eyebrow", label: "Small label", kind: "text" },
       { name: "heading", label: "Heading", kind: "text" },
       { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+    ],
+  },
+
+  photoSlider: {
+    label: "Sliding photo header",
+    description: "A slideshow of 3 to 6 school photos. Place it under the page title.",
+    schema: photoSliderSchema,
+    defaults: { photos: [], caption: "", autoplay: "on" } satisfies PhotoSliderData,
+    fields: [
+      {
+        name: "photos",
+        label: "Photos",
+        kind: "mediaList",
+        max: 6,
+        hint: "Wide (landscape) photos work best. The section stays hidden until you add one.",
+      },
+      { name: "caption", label: "Caption on the photos (optional)", kind: "text" },
+      {
+        name: "autoplay",
+        label: "Slide automatically",
+        kind: "select",
+        options: [
+          { value: "on", label: "Yes (visitors can pause it)" },
+          { value: "off", label: "No (visitors use the arrows)" },
+        ],
+      },
+    ],
+  },
+  courseDetails: {
+    label: "Course details",
+    description:
+      "One detailed block per class: overview, learning outcomes and activities. Loaded from Classes.",
+    schema: courseDetailsSchema,
+    defaults: {
+      eyebrow: "Academics",
+      heading: "Courses by Class",
+      intro: "A gentle, well-planned path from Play Group to Standard II.",
+    } satisfies CourseDetailsData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+    ],
+  },
+  feeStructure: {
+    label: "Fee structure",
+    description: "Collapsed bars, one per class, that open to show all fees. Loaded from Classes.",
+    schema: feeStructureSchema,
+    defaults: {
+      eyebrow: "Fees",
+      heading: "Fee Structure",
+      intro: "Choose a class to see its full fee details.",
+      note: "Demo fees. Fees may change each session, so please confirm the latest amounts with the school office.",
+    } satisfies FeeStructureData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+      { name: "note", label: "Note shown under the list", kind: "textarea", rows: 2 },
+    ],
+  },
+  syllabusAccordion: {
+    label: "Syllabus",
+    description:
+      "Collapsed bars, one per class, that open to show subjects and topics. Loaded from Classes.",
+    schema: syllabusAccordionSchema,
+    defaults: {
+      eyebrow: "Syllabus",
+      heading: "Syllabus by Class",
+      intro: "Choose a class to see what your child will learn.",
+      note: "",
+    } satisfies SyllabusAccordionData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+      { name: "note", label: "Note shown under the list (optional)", kind: "textarea", rows: 2 },
     ],
   },
 
