@@ -307,6 +307,11 @@ export const syllabusAccordionSchema = z.object({
 });
 export type SyllabusAccordionData = z.infer<typeof syllabusAccordionSchema>;
 
+// ─── Facilities page ──────────────────────────────────────────────────────────
+
+export const facilitiesDetailSchema = z.object(academicsIntro);
+export type FacilitiesDetailData = z.infer<typeof facilitiesDetailSchema>;
+
 // ─── registry ─────────────────────────────────────────────────────────────────
 
 export const blockDefinitions = {
@@ -710,6 +715,23 @@ export const blockDefinitions = {
       { name: "heading", label: "Heading", kind: "text" },
       { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
       { name: "note", label: "Note shown under the list (optional)", kind: "textarea", rows: 2 },
+    ],
+  },
+
+  facilitiesDetail: {
+    label: "Facilities (detailed)",
+    description:
+      "One detailed block with a photo for each visible Facility. Loaded from the Facilities screen.",
+    schema: facilitiesDetailSchema,
+    defaults: {
+      eyebrow: "Campus",
+      heading: "Our Facilities",
+      intro: "Safe, bright and well-equipped spaces where children learn, play and grow.",
+    } satisfies FacilitiesDetailData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
     ],
   },
 

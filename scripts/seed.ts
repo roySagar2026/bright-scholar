@@ -554,6 +554,32 @@ async function seedAcademicsBlocks() {
   }
 }
 
+async function seedFacilitiesPage() {
+  const [page] = await db.select().from(s.pages).where(eq(s.pages.key, "facilities")).limit(1);
+  if (!page || page.draftBlocks.length > 0 || page.publishedBlocks.length > 0) {
+    console.log("- facilities sections: already set, skipped");
+    return;
+  }
+  console.log("+ facilities sections: seeding slider, detailed facilities and banner");
+
+  const blocks = (["photoSlider", "facilitiesDetail", "ctaBanner"] as const).map((type) => ({
+    id: randomUUID(),
+    type,
+    visible: true,
+    data: structuredClone(blockDefinitions[type].defaults) as Record<string, unknown>,
+  }));
+
+  await db
+    .update(s.pages)
+    .set({
+      draftBlocks: blocks,
+      publishedBlocks: blocks,
+      status: "published",
+      publishedAt: new Date(),
+    })
+    .where(eq(s.pages.id, page.id));
+}
+
 async function main() {
   console.log("Seeding demo data...");
   await seedSiteSettings();
@@ -567,6 +593,7 @@ async function main() {
   await seedHomeBlocks();
   await seedAboutBlocks();
   await seedAcademicsBlocks();
+  await seedFacilitiesPage();
   await seedNavigation();
   console.log("Done.");
 }

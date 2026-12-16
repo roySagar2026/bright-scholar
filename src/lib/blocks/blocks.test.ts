@@ -23,6 +23,7 @@ describe("block defaults", () => {
     "courseDetails",
     "feeStructure",
     "syllabusAccordion",
+    "facilitiesDetail",
   ] as const)("%s defaults pass their own schema", (type) => {
     expect(blockDefinitions[type].schema.safeParse(blockDefinitions[type].defaults).success).toBe(
       true,

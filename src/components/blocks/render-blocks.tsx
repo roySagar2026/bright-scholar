@@ -21,6 +21,7 @@ import { CourseDetailsBlock } from "./course-details-block";
 import { FeeStructureBlock } from "./fee-structure-block";
 import { PhotoSliderBlock } from "./photo-slider-block";
 import { SyllabusBlock } from "./syllabus-block";
+import { FacilitiesDetailBlock } from "./facilities-detail-block";
 
 function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean): ReactNode {
   if (!isBlockType(block.type)) return null;
@@ -99,6 +100,10 @@ function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean):
     case "syllabusAccordion": {
       const parsed = blockDefinitions.syllabusAccordion.schema.safeParse(block.data);
       return parsed.success ? <SyllabusBlock key={block.id} data={parsed.data} /> : null;
+    }
+    case "facilitiesDetail": {
+      const parsed = blockDefinitions.facilitiesDetail.schema.safeParse(block.data);
+      return parsed.success ? <FacilitiesDetailBlock key={block.id} data={parsed.data} /> : null;
     }
     case "richText": {
       const parsed = blockDefinitions.richText.schema.safeParse(block.data);
