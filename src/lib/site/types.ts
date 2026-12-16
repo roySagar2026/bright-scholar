@@ -12,6 +12,7 @@ export interface SiteSettings {
   schoolName: string;
   tagline: string | null;
   address: string | null;
+  mapEmbedUrl: string | null;
   phones: string[];
   emails: string[];
   socialLinks: SocialLink[];

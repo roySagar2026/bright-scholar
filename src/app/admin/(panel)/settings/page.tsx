@@ -27,6 +27,7 @@ export default async function SettingsPage() {
     schoolName: row.schoolName,
     tagline: row.tagline ?? "",
     address: row.address ?? "",
+    mapEmbedUrl: row.mapEmbedUrl ?? "",
     footerText: row.footerText ?? "",
     darkModeEnabled: row.darkModeEnabled,
     logoLightId: row.logoLightId,

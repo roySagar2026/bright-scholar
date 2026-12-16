@@ -22,6 +22,7 @@ async function seedSiteSettings() {
     schoolName: "Bright Scholar",
     tagline: "Small Steps, Big Dreams",
     address: "Demo Road, Cooch Behar, West Bengal 736101, India",
+    mapEmbedUrl: "https://maps.google.com/maps?q=Cooch%20Behar%2C%20West%20Bengal&output=embed",
     phones: ["+91 XXXXXXXXXX"],
     emails: ["info@brightscholar.example"],
     socialLinks: [
@@ -606,6 +607,32 @@ async function seedAdmissionsPage() {
     .where(eq(s.pages.id, page.id));
 }
 
+async function seedContactPage() {
+  const [page] = await db.select().from(s.pages).where(eq(s.pages.key, "contact")).limit(1);
+  if (!page || page.draftBlocks.length > 0 || page.publishedBlocks.length > 0) {
+    console.log("- contact sections: already set, skipped");
+    return;
+  }
+  console.log("+ contact sections: seeding map and message form");
+
+  const blocks = (["contactSection"] as const).map((type) => ({
+    id: randomUUID(),
+    type,
+    visible: true,
+    data: structuredClone(blockDefinitions[type].defaults) as Record<string, unknown>,
+  }));
+
+  await db
+    .update(s.pages)
+    .set({
+      draftBlocks: blocks,
+      publishedBlocks: blocks,
+      status: "published",
+      publishedAt: new Date(),
+    })
+    .where(eq(s.pages.id, page.id));
+}
+
 async function main() {
   console.log("Seeding demo data...");
   await seedSiteSettings();
@@ -621,6 +648,7 @@ async function main() {
   await seedAcademicsBlocks();
   await seedFacilitiesPage();
   await seedAdmissionsPage();
+  await seedContactPage();
   await seedNavigation();
   console.log("Done.");
 }
