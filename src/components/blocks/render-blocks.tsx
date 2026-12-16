@@ -22,6 +22,7 @@ import { FeeStructureBlock } from "./fee-structure-block";
 import { PhotoSliderBlock } from "./photo-slider-block";
 import { SyllabusBlock } from "./syllabus-block";
 import { FacilitiesDetailBlock } from "./facilities-detail-block";
+import { AdmissionFormBlock } from "./admission-form-block";
 
 function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean): ReactNode {
   if (!isBlockType(block.type)) return null;
@@ -104,6 +105,10 @@ function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean):
     case "facilitiesDetail": {
       const parsed = blockDefinitions.facilitiesDetail.schema.safeParse(block.data);
       return parsed.success ? <FacilitiesDetailBlock key={block.id} data={parsed.data} /> : null;
+    }
+    case "admissionForm": {
+      const parsed = blockDefinitions.admissionForm.schema.safeParse(block.data);
+      return parsed.success ? <AdmissionFormBlock key={block.id} data={parsed.data} /> : null;
     }
     case "richText": {
       const parsed = blockDefinitions.richText.schema.safeParse(block.data);
