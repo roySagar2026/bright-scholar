@@ -32,7 +32,7 @@ export const adminNav: AdminNavItem[] = [
   { label: "Navigation", href: "/admin/navigation", icon: ListTree, ready: true },
   { label: "Staff", href: "/admin/staff", icon: UserRound, ready: true },
   { label: "Media", href: "/admin/media", icon: Images, ready: true },
-  { label: "Inquiries", href: "/admin/inquiries", icon: Inbox, ready: false },
+  { label: "Inquiries", href: "/admin/inquiries", icon: Inbox, ready: true },
   { label: "SEO and redirects", href: "/admin/seo", icon: Search, ready: false },
   {
     label: "Site settings",

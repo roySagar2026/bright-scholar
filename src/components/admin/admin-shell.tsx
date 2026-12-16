@@ -14,10 +14,19 @@ import { adminNav } from "./nav-config";
 
 interface AdminShellProps {
   user: { name: string; email: string; role: "admin" | "editor" };
+  badges?: Record<string, number>;
   children: ReactNode;
 }
 
-function NavLinks({ role, onNavigate }: { role: "admin" | "editor"; onNavigate?: () => void }) {
+function NavLinks({
+  role,
+  badges,
+  onNavigate,
+}: {
+  role: "admin" | "editor";
+  badges?: Record<string, number>;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   const items = adminNav.filter((item) => !item.adminOnly || role === "admin");
   const base = "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium";
@@ -27,6 +36,7 @@ function NavLinks({ role, onNavigate }: { role: "admin" | "editor"; onNavigate?:
       {items.map((item) => {
         const active =
           item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
+        const count = badges?.[item.href] ?? 0;
 
         if (!item.ready) {
           return (
@@ -54,6 +64,14 @@ function NavLinks({ role, onNavigate }: { role: "admin" | "editor"; onNavigate?:
           >
             <Icon icon={item.icon} />
             {item.label}
+            {count > 0 && (
+              <span
+                className="ml-auto rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-gold-foreground"
+                aria-label={`${count} new`}
+              >
+                {count}
+              </span>
+            )}
           </Link>
         );
       })}
@@ -81,7 +99,7 @@ function UserBox({ user }: { user: AdminShellProps["user"] }) {
   );
 }
 
-export function AdminShell({ user, children }: AdminShellProps) {
+export function AdminShell({ user, badges, children }: AdminShellProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -101,7 +119,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
           </p>
         </div>
         <div className="flex-1 overflow-y-auto p-3">
-          <NavLinks role={user.role} />
+          <NavLinks role={user.role} badges={badges} />
         </div>
         <UserBox user={user} />
       </aside>
@@ -119,7 +137,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
                 <SheetTitle className="font-display">Bright Scholar Admin</SheetTitle>
               </SheetHeader>
               <div className="flex-1 overflow-y-auto p-3">
-                <NavLinks role={user.role} onNavigate={() => setOpen(false)} />
+                <NavLinks role={user.role} badges={badges} onNavigate={() => setOpen(false)} />
               </div>
               <UserBox user={user} />
             </SheetContent>

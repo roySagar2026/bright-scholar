@@ -580,6 +580,32 @@ async function seedFacilitiesPage() {
     .where(eq(s.pages.id, page.id));
 }
 
+async function seedAdmissionsPage() {
+  const [page] = await db.select().from(s.pages).where(eq(s.pages.key, "admissions")).limit(1);
+  if (!page || page.draftBlocks.length > 0 || page.publishedBlocks.length > 0) {
+    console.log("- admissions sections: already set, skipped");
+    return;
+  }
+  console.log("+ admissions sections: seeding photo slider and application form");
+
+  const blocks = (["photoSlider", "admissionForm"] as const).map((type) => ({
+    id: randomUUID(),
+    type,
+    visible: true,
+    data: structuredClone(blockDefinitions[type].defaults) as Record<string, unknown>,
+  }));
+
+  await db
+    .update(s.pages)
+    .set({
+      draftBlocks: blocks,
+      publishedBlocks: blocks,
+      status: "published",
+      publishedAt: new Date(),
+    })
+    .where(eq(s.pages.id, page.id));
+}
+
 async function main() {
   console.log("Seeding demo data...");
   await seedSiteSettings();
@@ -594,6 +620,7 @@ async function main() {
   await seedAboutBlocks();
   await seedAcademicsBlocks();
   await seedFacilitiesPage();
+  await seedAdmissionsPage();
   await seedNavigation();
   console.log("Done.");
 }

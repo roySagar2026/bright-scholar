@@ -1,4 +1,5 @@
 import { count, eq } from "drizzle-orm";
+import Link from "next/link";
 import { getDb } from "@/db";
 import { classes, facilities, inquiries } from "@/db/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,9 +23,13 @@ export default async function DashboardPage({
   ]);
 
   const stats = [
-    { label: "New inquiries", value: newInquiries?.value ?? 0 },
-    { label: "Classes", value: classCount?.value ?? 0 },
-    { label: "Facilities", value: facilityCount?.value ?? 0 },
+    {
+      label: "New inquiries",
+      value: newInquiries?.value ?? 0,
+      href: "/admin/inquiries?status=new",
+    },
+    { label: "Classes", value: classCount?.value ?? 0, href: "/admin/classes" },
+    { label: "Facilities", value: facilityCount?.value ?? 0, href: "/admin/facilities" },
   ];
 
   return (
@@ -42,16 +47,18 @@ export default async function DashboardPage({
 
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((stat) => (
-          <Card key={stat.label} className="shadow-soft">
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {stat.label}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="font-display text-4xl font-bold">{stat.value}</p>
-            </CardContent>
-          </Card>
+          <Link key={stat.label} href={stat.href} className="group block">
+            <Card className="h-full shadow-soft transition group-hover:shadow-lift">
+              <CardHeader>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {stat.label}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="font-display text-4xl font-bold">{stat.value}</p>
+              </CardContent>
+            </Card>
+          </Link>
         ))}
       </div>
     </div>

@@ -312,6 +312,37 @@ export type SyllabusAccordionData = z.infer<typeof syllabusAccordionSchema>;
 export const facilitiesDetailSchema = z.object(academicsIntro);
 export type FacilitiesDetailData = z.infer<typeof facilitiesDetailSchema>;
 
+// ─── Admissions page ──────────────────────────────────────────────────────────
+
+export const admissionFormBlockSchema = z.object({
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(100, "Heading must be 100 characters or fewer"),
+  intro: z.string().trim().max(400, "Intro must be 400 characters or fewer"),
+  stepsHeading: z.string().trim().max(60, "Title must be 60 characters or fewer"),
+  steps: z
+    .array(
+      z.object({
+        title: z
+          .string()
+          .trim()
+          .min(1, "Enter the step title")
+          .max(50, "Title must be 50 characters or fewer"),
+        text: z.string().trim().max(160, "Text must be 160 characters or fewer"),
+      }),
+    )
+    .max(5, "At most 5 steps"),
+  successMessage: z
+    .string()
+    .trim()
+    .min(1, "Enter the thank-you message")
+    .max(300, "Message must be 300 characters or fewer"),
+});
+export type AdmissionFormBlockData = z.infer<typeof admissionFormBlockSchema>;
+
 // ─── registry ─────────────────────────────────────────────────────────────────
 
 export const blockDefinitions = {
@@ -732,6 +763,52 @@ export const blockDefinitions = {
       { name: "eyebrow", label: "Small label", kind: "text" },
       { name: "heading", label: "Heading", kind: "text" },
       { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+    ],
+  },
+
+  admissionForm: {
+    label: "Admission application form",
+    description:
+      "The Student, Guardian and Education form, plus a 'how admission works' panel. Use once on the Admissions page.",
+    schema: admissionFormBlockSchema,
+    defaults: {
+      eyebrow: "Admissions",
+      heading: "Apply for Admission",
+      intro:
+        "Fill in the form below and our admissions team will get in touch. It takes about 5 minutes.",
+      stepsHeading: "How admission works",
+      steps: [
+        { title: "Submit the form", text: "Share the student and parent details online." },
+        { title: "We call you", text: "Our team contacts you to answer questions." },
+        { title: "Visit the school", text: "Meet the teachers and see the campus." },
+        { title: "Complete admission", text: "Submit documents and confirm the seat." },
+      ],
+      successMessage:
+        "Thank you! Our admissions team will contact you soon to arrange the next step.",
+    } satisfies AdmissionFormBlockData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 3 },
+      { name: "stepsHeading", label: "Side panel title", kind: "text" },
+      {
+        name: "steps",
+        label: "Admission steps",
+        kind: "list",
+        itemLabel: "step",
+        max: 5,
+        itemFields: [
+          { name: "title", label: "Step title", kind: "text" },
+          { name: "text", label: "Short text", kind: "text" },
+        ],
+        newItem: { title: "", text: "" },
+      },
+      {
+        name: "successMessage",
+        label: "Thank-you message after submitting",
+        kind: "textarea",
+        rows: 2,
+      },
     ],
   },
 
