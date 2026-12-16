@@ -27,6 +27,8 @@ describe("block defaults", () => {
     "admissionForm",
     "contactSection",
     "galleryAlbums",
+    "noticesList",
+    "faqSection",
   ] as const)("%s defaults pass their own schema", (type) => {
     expect(blockDefinitions[type].schema.safeParse(blockDefinitions[type].defaults).success).toBe(
       true,
@@ -196,5 +198,34 @@ describe("photoSlider", () => {
       uuid(60),
       uuid(61),
     ]);
+  });
+});
+
+describe("faqSection", () => {
+  const base = blockDefinitions.faqSection.defaults;
+  const block = (data: Record<string, unknown>) => [
+    { id: uuid(1), type: "faqSection", visible: true, data },
+  ];
+
+  it("accepts an empty category or a clean one", () => {
+    expect(parseBlocks(block({ ...base, category: "" })).ok).toBe(true);
+    expect(parseBlocks(block({ ...base, category: "admissions" })).ok).toBe(true);
+  });
+
+  it("rejects categories with capitals, spaces or symbols", () => {
+    expect(parseBlocks(block({ ...base, category: "Admissions" })).ok).toBe(false);
+    expect(parseBlocks(block({ ...base, category: "a b" })).ok).toBe(false);
+  });
+});
+
+describe("noticesList", () => {
+  const base = blockDefinitions.noticesList.defaults;
+  const block = (data: Record<string, unknown>) => [
+    { id: uuid(1), type: "noticesList", visible: true, data },
+  ];
+
+  it("only accepts the allowed counts", () => {
+    expect(parseBlocks(block({ ...base, count: "6" })).ok).toBe(true);
+    expect(parseBlocks(block({ ...base, count: "100" })).ok).toBe(false);
   });
 });

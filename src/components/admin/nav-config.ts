@@ -14,6 +14,8 @@ import {
   GraduationCap,
   School,
   Camera,
+  CircleHelp,
+  Newspaper,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -30,6 +32,8 @@ export const adminNav: AdminNavItem[] = [
   { label: "Classes and fees", href: "/admin/classes", icon: GraduationCap, ready: true },
   { label: "Facilities", href: "/admin/facilities", icon: School, ready: true },
   { label: "Gallery albums", href: "/admin/gallery", icon: Camera, ready: true },
+  { label: "Notices", href: "/admin/notices", icon: Newspaper, ready: true },
+  { label: "FAQs", href: "/admin/faqs", icon: CircleHelp, ready: true },
   { label: "Collections", href: "/admin/collections", icon: Layers, ready: false },
   { label: "Navigation", href: "/admin/navigation", icon: ListTree, ready: true },
   { label: "Staff", href: "/admin/staff", icon: UserRound, ready: true },
