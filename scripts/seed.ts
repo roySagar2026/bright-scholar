@@ -633,6 +633,32 @@ async function seedContactPage() {
     .where(eq(s.pages.id, page.id));
 }
 
+async function seedGalleryPage() {
+  const [page] = await db.select().from(s.pages).where(eq(s.pages.key, "gallery")).limit(1);
+  if (!page || page.draftBlocks.length > 0 || page.publishedBlocks.length > 0) {
+    console.log("- gallery sections: already set, skipped");
+    return;
+  }
+  console.log("+ gallery sections: seeding album grid");
+
+  const blocks = (["galleryAlbums"] as const).map((type) => ({
+    id: randomUUID(),
+    type,
+    visible: true,
+    data: structuredClone(blockDefinitions[type].defaults) as Record<string, unknown>,
+  }));
+
+  await db
+    .update(s.pages)
+    .set({
+      draftBlocks: blocks,
+      publishedBlocks: blocks,
+      status: "published",
+      publishedAt: new Date(),
+    })
+    .where(eq(s.pages.id, page.id));
+}
+
 async function main() {
   console.log("Seeding demo data...");
   await seedSiteSettings();
@@ -649,6 +675,7 @@ async function main() {
   await seedFacilitiesPage();
   await seedAdmissionsPage();
   await seedContactPage();
+  await seedGalleryPage();
   await seedNavigation();
   console.log("Done.");
 }

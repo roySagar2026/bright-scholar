@@ -366,6 +366,11 @@ export const contactSectionSchema = z.object({
 });
 export type ContactSectionData = z.infer<typeof contactSectionSchema>;
 
+// ─── Gallery page ─────────────────────────────────────────────────────────────
+
+export const galleryAlbumsSchema = z.object(academicsIntro);
+export type GalleryAlbumsData = z.infer<typeof galleryAlbumsSchema>;
+
 // ─── registry ─────────────────────────────────────────────────────────────────
 
 export const blockDefinitions = {
@@ -858,6 +863,22 @@ export const blockDefinitions = {
         kind: "textarea",
         rows: 2,
       },
+    ],
+  },
+
+  galleryAlbums: {
+    label: "Gallery albums",
+    description: "A grid of your photo albums. Albums are managed on the Gallery screen.",
+    schema: galleryAlbumsSchema,
+    defaults: {
+      eyebrow: "Gallery",
+      heading: "Photo Gallery",
+      intro: "Moments from our classrooms, playground and celebrations.",
+    } satisfies GalleryAlbumsData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
     ],
   },
 
