@@ -7,6 +7,7 @@ import { siteSettings } from "@/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/guards";
 import { siteSettingsSchema } from "@/lib/validation/site-settings";
+import { extractMapEmbedUrl } from "@/lib/site/map-url";
 
 export type SaveResult = { ok: true } | { ok: false; error: string };
 
@@ -23,6 +24,7 @@ export async function saveSiteSettingsAction(input: unknown): Promise<SaveResult
     schoolName: v.schoolName,
     tagline: v.tagline || null,
     address: v.address || null,
+    mapEmbedUrl: extractMapEmbedUrl(v.mapEmbedUrl),
     footerText: v.footerText || null,
     darkModeEnabled: v.darkModeEnabled,
     logoLightId: v.logoLightId,

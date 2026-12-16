@@ -133,6 +133,14 @@ export function SettingsForm({
         <Field id="address" label="Address" error={errors.address?.message}>
           <Input id="address" autoComplete="street-address" {...register("address")} />
         </Field>
+        <Field
+          id="mapEmbedUrl"
+          label="Google Map embed (shown on the Contact page)"
+          hint="In Google Maps, search your school, click Share, choose Embed a map and copy the HTML. You can paste all of it, or just the link inside src=..."
+          error={errors.mapEmbedUrl?.message}
+        >
+          <Input id="mapEmbedUrl" {...register("mapEmbedUrl")} />
+        </Field>
         <Field id="footerText" label="Footer text" error={errors.footerText?.message}>
           <Input id="footerText" {...register("footerText")} />
         </Field>

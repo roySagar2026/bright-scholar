@@ -5,6 +5,7 @@ const valid: SiteSettingsInput = {
   schoolName: "Bright Scholar",
   tagline: "Small Steps, Big Dreams",
   address: "Cooch Behar",
+  mapEmbedUrl: "",
   footerText: "",
   darkModeEnabled: false,
   logoLightId: null,

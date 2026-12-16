@@ -343,6 +343,29 @@ export const admissionFormBlockSchema = z.object({
 });
 export type AdmissionFormBlockData = z.infer<typeof admissionFormBlockSchema>;
 
+// ─── Contact page ─────────────────────────────────────────────────────────────
+
+export const contactSectionSchema = z.object({
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  heading: z
+    .string()
+    .trim()
+    .min(1, "Enter a heading")
+    .max(100, "Heading must be 100 characters or fewer"),
+  intro: z.string().trim().max(300, "Intro must be 300 characters or fewer"),
+  formTitle: z
+    .string()
+    .trim()
+    .min(1, "Enter the form title")
+    .max(60, "Title must be 60 characters or fewer"),
+  successMessage: z
+    .string()
+    .trim()
+    .min(1, "Enter the thank-you message")
+    .max(300, "Message must be 300 characters or fewer"),
+});
+export type ContactSectionData = z.infer<typeof contactSectionSchema>;
+
 // ─── registry ─────────────────────────────────────────────────────────────────
 
 export const blockDefinitions = {
@@ -806,6 +829,32 @@ export const blockDefinitions = {
       {
         name: "successMessage",
         label: "Thank-you message after submitting",
+        kind: "textarea",
+        rows: 2,
+      },
+    ],
+  },
+
+  contactSection: {
+    label: "Contact: map and message form",
+    description:
+      "A Google Map box on the left and a message form on the right. The map and address come from Site Settings.",
+    schema: contactSectionSchema,
+    defaults: {
+      eyebrow: "Contact Us",
+      heading: "We'd Love to Hear From You",
+      intro: "Visit us, call us or send a message, and we will get back to you as soon as we can.",
+      formTitle: "Send us a message",
+      successMessage: "Thank you! We have received your message and will get back to you soon.",
+    } satisfies ContactSectionData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+      { name: "formTitle", label: "Form title", kind: "text" },
+      {
+        name: "successMessage",
+        label: "Thank-you message after sending",
         kind: "textarea",
         rows: 2,
       },

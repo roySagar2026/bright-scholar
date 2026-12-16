@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SOCIAL_PLATFORMS } from "@/lib/site/social";
+import { extractMapEmbedUrl } from "@/lib/site/map-url";
 
 const hexColor = z
   .string()
@@ -75,6 +76,14 @@ export const siteSettingsSchema = z.object({
   schoolName: z.string().trim().min(2, "Enter the school name").max(80),
   tagline: z.string().trim().max(120),
   address: z.string().trim().max(300),
+  mapEmbedUrl: z
+    .string()
+    .trim()
+    .max(3000, "That is too long")
+    .refine(
+      (value) => value === "" || extractMapEmbedUrl(value) !== null,
+      "Paste the embed HTML or link from Google Maps (Share, then Embed a map)",
+    ),
   footerText: z.string().trim().max(400),
   darkModeEnabled: z.boolean(),
   logoLightId: mediaId,
