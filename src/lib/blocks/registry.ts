@@ -371,6 +371,29 @@ export type ContactSectionData = z.infer<typeof contactSectionSchema>;
 export const galleryAlbumsSchema = z.object(academicsIntro);
 export type GalleryAlbumsData = z.infer<typeof galleryAlbumsSchema>;
 
+// ─── Notices and FAQs ─────────────────────────────────────────────────────────
+
+export const noticesListSchema = z.object({
+  ...academicsIntro,
+  count: z.enum(["3", "6", "12", "24"]),
+  ctaLabel: z.string().trim().max(30, "Button text must be 30 characters or fewer"),
+  ctaHref: optionalLink,
+});
+export type NoticesListData = z.infer<typeof noticesListSchema>;
+
+export const faqSectionSchema = z.object({
+  ...academicsIntro,
+  category: z
+    .string()
+    .trim()
+    .max(30, "Category must be 30 characters or fewer")
+    .regex(
+      /^[a-z0-9-]*$/,
+      "Use lowercase letters, numbers and dashes only, for example: admissions",
+    ),
+});
+export type FaqSectionData = z.infer<typeof faqSectionSchema>;
+
 // ─── registry ─────────────────────────────────────────────────────────────────
 
 export const blockDefinitions = {
@@ -879,6 +902,62 @@ export const blockDefinitions = {
       { name: "eyebrow", label: "Small label", kind: "text" },
       { name: "heading", label: "Heading", kind: "text" },
       { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+    ],
+  },
+
+  noticesList: {
+    label: "Notices and news",
+    description:
+      "Cards for your latest published notices, pinned ones first. Notices are managed on the Notices screen.",
+    schema: noticesListSchema,
+    defaults: {
+      eyebrow: "News",
+      heading: "Notices and News",
+      intro: "The latest updates from our school.",
+      count: "12",
+      ctaLabel: "",
+      ctaHref: "",
+    } satisfies NoticesListData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+      {
+        name: "count",
+        label: "How many notices to show",
+        kind: "select",
+        options: [
+          { value: "3", label: "3 (good for the home page)" },
+          { value: "6", label: "6" },
+          { value: "12", label: "12" },
+          { value: "24", label: "24" },
+        ],
+      },
+      { name: "ctaLabel", label: "Button text (leave empty for no button)", kind: "text" },
+      { name: "ctaHref", label: "Button link", kind: "text", placeholder: "/notices" },
+    ],
+  },
+  faqSection: {
+    label: "FAQ section",
+    description: "Question bars that open one at a time. FAQs are managed on the FAQs screen.",
+    schema: faqSectionSchema,
+    defaults: {
+      eyebrow: "FAQs",
+      heading: "Frequently Asked Questions",
+      intro: "Quick answers to the questions parents ask us most.",
+      category: "",
+    } satisfies FaqSectionData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+      {
+        name: "category",
+        label: "Show only this category (optional)",
+        kind: "text",
+        placeholder: "admissions",
+        hint: "Leave empty to show every FAQ, grouped by category. Categories are set on the FAQs screen.",
+      },
     ],
   },
 

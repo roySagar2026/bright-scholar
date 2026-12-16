@@ -659,6 +659,53 @@ async function seedGalleryPage() {
     .where(eq(s.pages.id, page.id));
 }
 
+async function seedNoticesAndFaqsPages() {
+  const setups = [
+    { key: "notices", slug: "notices", title: "Notices and News", block: "noticesList" as const },
+    { key: "faqs", slug: "faqs", title: "FAQs", block: "faqSection" as const },
+  ];
+
+  for (const setup of setups) {
+    const blocks = [
+      {
+        id: randomUUID(),
+        type: setup.block,
+        visible: true,
+        data: structuredClone(blockDefinitions[setup.block].defaults) as Record<string, unknown>,
+      },
+    ];
+    const [page] = await db.select().from(s.pages).where(eq(s.pages.key, setup.key)).limit(1);
+
+    if (!page) {
+      console.log(`+ ${setup.key} page: creating`);
+      await db.insert(s.pages).values({
+        key: setup.key,
+        slug: setup.slug,
+        title: setup.title,
+        seoTitle: setup.title,
+        seoDescription: `${setup.title} from Bright Scholar, a school in Cooch Behar for children from Play Group to Standard II.`,
+        draftBlocks: blocks,
+        publishedBlocks: blocks,
+        status: "published",
+        publishedAt: new Date(),
+      });
+    } else if (page.draftBlocks.length === 0 && page.publishedBlocks.length === 0) {
+      console.log(`+ ${setup.key} sections: seeding`);
+      await db
+        .update(s.pages)
+        .set({
+          draftBlocks: blocks,
+          publishedBlocks: blocks,
+          status: "published",
+          publishedAt: new Date(),
+        })
+        .where(eq(s.pages.id, page.id));
+    } else {
+      console.log(`- ${setup.key} sections: already set, skipped`);
+    }
+  }
+}
+
 async function main() {
   console.log("Seeding demo data...");
   await seedSiteSettings();
@@ -676,6 +723,7 @@ async function main() {
   await seedAdmissionsPage();
   await seedContactPage();
   await seedGalleryPage();
+  await seedNoticesAndFaqsPages();
   await seedNavigation();
   console.log("Done.");
 }
