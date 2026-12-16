@@ -26,6 +26,7 @@ describe("block defaults", () => {
     "facilitiesDetail",
     "admissionForm",
     "contactSection",
+    "galleryAlbums",
   ] as const)("%s defaults pass their own schema", (type) => {
     expect(blockDefinitions[type].schema.safeParse(blockDefinitions[type].defaults).success).toBe(
       true,
