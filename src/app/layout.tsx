@@ -4,6 +4,7 @@ import { Providers } from "@/components/providers";
 import { publicEnv } from "@/lib/env.public";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { env } from "@/lib/env";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
     template: `%s | ${siteName}`,
   },
   description: `${siteName} is a school in Cooch Behar offering Play Group to Standard II in a safe, caring environment.`,
+  robots: env.APP_ENV === "production" ? undefined : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

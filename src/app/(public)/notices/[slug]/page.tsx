@@ -6,6 +6,7 @@ import { SimpleTextBody } from "@/components/blocks/simple-text-body";
 import { getBlockImages } from "@/lib/blocks/images";
 import { getNoticeBySlug } from "@/lib/collections/notices";
 import { formatDateIst } from "@/lib/format";
+import { buildMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -23,11 +24,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const notice = isValidSlug(slug) ? await getNoticeBySlug(slug) : null;
   if (!notice) return {};
 
-  return {
+  const images = await getBlockImages(notice.imageId ? [notice.imageId] : []);
+  const image = notice.imageId ? images.get(notice.imageId) : undefined;
+
+  return buildMetadata({
+    path: `/notices/${slug}`,
     title: notice.title,
-    description: notice.excerpt ?? undefined,
-    alternates: { canonical: `/notices/${slug}` },
-  };
+    description: notice.excerpt,
+    imageUrl: image?.url,
+    type: "article",
+    publishedTime: notice.publishedAt ?? notice.createdAt,
+  });
 }
 
 export default async function NoticePage({ params }: Props) {
