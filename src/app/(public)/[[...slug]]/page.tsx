@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageContent } from "@/components/blocks/page-content";
 import { getPublishedPage } from "@/lib/pages/queries";
+import { buildMetadata } from "@/lib/seo/metadata";
+import { getMediaUrlById } from "@/lib/seo/queries";
+import { pagePath } from "@/lib/seo/urls";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -19,12 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await getPublishedPage(slug);
   if (!page) return {};
 
-  return {
-    title: page.seoTitle ? { absolute: page.seoTitle } : page.title,
-    description: page.seoDescription ?? undefined,
-    alternates: { canonical: page.canonicalUrl ?? (slug ? `/${slug}` : "/") },
-    robots: page.noindex ? { index: false, follow: false } : undefined,
-  };
+  return buildMetadata({
+    path: pagePath(slug),
+    title: page.title,
+    seoTitle: page.seoTitle,
+    description: page.seoDescription,
+    canonical: page.canonicalUrl,
+    noindex: page.noindex,
+    imageUrl: await getMediaUrlById(page.ogImageId),
+  });
 }
 
 export default async function PublicPage({ params }: Props) {

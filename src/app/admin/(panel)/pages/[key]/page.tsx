@@ -33,6 +33,12 @@ export default async function EditPage({ params }: { params: Promise<{ key: stri
         <p className="text-muted-foreground">
           Address: {page.slug ? `/${page.slug}` : "/ (home page)"}
         </p>
+        <Link
+          href={`/admin/pages/${page.key}/seo`}
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
+        >
+          SEO settings for this page
+        </Link>
       </header>
       <PageBuilder
         pageKey={page.key}

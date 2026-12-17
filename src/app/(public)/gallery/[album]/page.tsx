@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlbumGallery } from "@/components/gallery/album-gallery";
 import { getAlbumBySlug } from "@/lib/collections/gallery";
+import { buildMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -20,11 +21,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = isValidSlug(slug) ? await getAlbumBySlug(slug) : null;
   if (!data) return {};
 
-  return {
+  const cover = data.photos.find((photo) => photo.id === data.album.coverId) ?? data.photos[0];
+  return buildMetadata({
+    path: `/gallery/${slug}`,
     title: data.album.title,
     description: data.album.description ?? `Photos from ${data.album.title}.`,
-    alternates: { canonical: `/gallery/${slug}` },
-  };
+    imageUrl: cover?.url,
+  });
 }
 
 export default async function AlbumPage({ params }: Props) {
