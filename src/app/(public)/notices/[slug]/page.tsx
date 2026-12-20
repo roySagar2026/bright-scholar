@@ -7,6 +7,7 @@ import { getBlockImages } from "@/lib/blocks/images";
 import { getNoticeBySlug } from "@/lib/collections/notices";
 import { formatDateIst } from "@/lib/format";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { redirectIfRuleExists } from "@/lib/redirects/apply";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -39,10 +40,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NoticePage({ params }: Props) {
   const slug = (await params).slug;
-  if (!isValidSlug(slug)) notFound();
-
-  const notice = await getNoticeBySlug(slug);
-  if (!notice) notFound();
+  const notice = isValidSlug(slug) ? await getNoticeBySlug(slug) : null;
+  if (!notice) {
+    await redirectIfRuleExists(`/notices/${slug}`);
+    notFound();
+  }
 
   const images = await getBlockImages(notice.imageId ? [notice.imageId] : []);
   const image = notice.imageId ? images.get(notice.imageId) : undefined;

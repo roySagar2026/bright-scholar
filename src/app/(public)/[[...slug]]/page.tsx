@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageContent } from "@/components/blocks/page-content";
 import { getPublishedPage } from "@/lib/pages/queries";
+import { redirectIfRuleExists } from "@/lib/redirects/apply";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getMediaUrlById } from "@/lib/seo/queries";
 import { pagePath } from "@/lib/seo/urls";
@@ -36,7 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PublicPage({ params }: Props) {
   const slug = slugOf((await params).slug);
   const page = await getPublishedPage(slug);
-  if (!page) notFound();
+  if (!page) {
+    await redirectIfRuleExists(pagePath(slug));
+    notFound();
+  }
 
   return <PageContent title={page.title} blocks={page.publishedBlocks} />;
 }

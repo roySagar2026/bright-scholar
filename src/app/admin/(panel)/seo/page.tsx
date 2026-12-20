@@ -25,7 +25,11 @@ export default async function SeoOverviewPage() {
         <h1 className="font-display text-headline font-bold">SEO</h1>
         <p className="text-muted-foreground">
           Titles and descriptions for every page. Open a page to edit its search and social
-          settings. Redirects arrive in the next update.
+          settings. Moved a page?{" "}
+          <Link href="/admin/redirects" className="text-primary underline">
+            Add a redirect
+          </Link>
+          .
         </p>
       </header>
 

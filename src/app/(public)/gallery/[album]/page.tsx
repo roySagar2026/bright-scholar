@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AlbumGallery } from "@/components/gallery/album-gallery";
 import { getAlbumBySlug } from "@/lib/collections/gallery";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { redirectIfRuleExists } from "@/lib/redirects/apply";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -32,10 +33,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AlbumPage({ params }: Props) {
   const slug = (await params).album;
-  if (!isValidSlug(slug)) notFound();
-
-  const data = await getAlbumBySlug(slug);
-  if (!data) notFound();
+  const data = isValidSlug(slug) ? await getAlbumBySlug(slug) : null;
+  if (!data) {
+    await redirectIfRuleExists(`/gallery/${slug}`);
+    notFound();
+  }
   const { album, photos } = data;
 
   return (

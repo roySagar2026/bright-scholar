@@ -706,6 +706,15 @@ async function seedNoticesAndFaqsPages() {
   }
 }
 
+async function seedRedirects() {
+  if (!(await isEmpty(s.redirects, "redirects"))) return;
+  await db.insert(s.redirects).values([
+    { fromPath: "/about-us", toPath: "/about", statusCode: 301 },
+    { fromPath: "/admission", toPath: "/admissions", statusCode: 301 },
+    { fromPath: "/contact-us", toPath: "/contact", statusCode: 301 },
+  ]);
+}
+
 async function main() {
   console.log("Seeding demo data...");
   await seedSiteSettings();
@@ -724,6 +733,7 @@ async function main() {
   await seedContactPage();
   await seedGalleryPage();
   await seedNoticesAndFaqsPages();
+  await seedRedirects();
   await seedNavigation();
   console.log("Done.");
 }
