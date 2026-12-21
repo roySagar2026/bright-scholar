@@ -58,20 +58,20 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:18-alpine
+        image: postgres:17
         env:
           POSTGRES_USER: bright
-          POSTGRES_PASSWORD: bright_dev_password
+          POSTGRES_PASSWORD: ci_password
           POSTGRES_DB: bright_scholar
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U bright -d bright_scholar"
+          --health-cmd "pg_isready -U bright"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgres://bright:bright_dev_password@localhost:5432/bright_scholar
+      DATABASE_URL: postgres://bright:ci_password@localhost:5432/bright_scholar
     steps:
       - uses: actions/checkout@v7
 

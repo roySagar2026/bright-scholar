@@ -5,8 +5,7 @@ import { formatDateIst } from "@/lib/format";
 import { getFactsPageData } from "@/lib/geo/queries";
 import { buildMetadata } from "@/lib/seo/metadata";
 
-// Built on first visit, cached, and refreshed whenever an admin saves settings, classes or dates.
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { model } = await getFactsPageData();
