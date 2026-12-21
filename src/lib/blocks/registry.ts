@@ -516,7 +516,7 @@ export const blockDefinitions = {
         { text: "Focus on academics, character and confidence" },
         { text: "Individual attention and personalised support" },
       ],
-      ctaLabel: "Learn More",
+      ctaLabel: "Learn More about our school",
       ctaHref: "/about",
       callout: "Small Steps, Big Dreams",
       imageId: "",

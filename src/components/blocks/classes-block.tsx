@@ -50,7 +50,7 @@ export async function ClassesBlock({ data }: { data: ClassesShowcaseData }) {
                     <h3 className="mt-4 font-display text-xl font-bold">{item.name}</h3>
                     <p className="mt-2 text-sm text-muted-foreground">{item.shortDescription}</p>
                     <span className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">
-                      Learn more
+                      Learn more about our classes
                       <Icon
                         icon={ArrowRight}
                         size="sm"
