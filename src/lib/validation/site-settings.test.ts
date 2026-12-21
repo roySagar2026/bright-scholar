@@ -11,6 +11,7 @@ const valid: SiteSettingsInput = {
   postalCode: "736101",
   googleBusinessUrl: "",
   foundedYear: "",
+  accreditation: "",
   footerText: "",
   darkModeEnabled: false,
   logoLightId: null,

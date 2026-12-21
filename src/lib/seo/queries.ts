@@ -76,9 +76,10 @@ export async function getSitemapSource(): Promise<SitemapSource> {
       })),
       albums: albums.map((album) => ({ slug: album.slug })),
       notices: noticeRows.map((row) => ({ slug: row.slug, lastModified: row.updatedAt })),
+      extraPaths: ["/about/facts"],
     };
   } catch (error) {
     console.error("Failed to build sitemap data", error);
-    return { pages: [], albums: [], notices: [] };
+    return { pages: [], albums: [], notices: [], extraPaths: [] };
   }
 }

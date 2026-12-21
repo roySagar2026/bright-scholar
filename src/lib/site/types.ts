@@ -17,6 +17,7 @@ export interface SiteSettings {
   postalCode: string | null;
   googleBusinessUrl: string | null;
   foundedYear: number | null;
+  accreditation: string | null;
   mapEmbedUrl: string | null;
   phones: string[];
   emails: string[];
