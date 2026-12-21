@@ -19,6 +19,7 @@ export function buildBrandCss(colors: Record<string, string>): string {
   if (primary && HEX.test(primary)) {
     rules.push(
       `--primary:${primary}`,
+      `--brand:${primary}`,
       `--secondary-foreground:${primary}`,
       `--accent-foreground:${primary}`,
     );

@@ -67,7 +67,7 @@ export function Turnstile({ siteKey, onToken, resetKey }: TurnstileProps) {
         strategy="afterInteractive"
         onLoad={renderWidget}
       />
-      <div ref={container} aria-label="Security check" />
+      <div ref={container} aria-label="Security check" className="min-h-[65px]" />
     </>
   );
 }

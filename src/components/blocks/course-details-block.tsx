@@ -38,7 +38,7 @@ export async function CourseDetailsBlock({ data }: { data: CourseDetailsData }) 
                   className="scroll-mt-28 overflow-hidden rounded-3xl border bg-card shadow-soft"
                 >
                   <div className="grid lg:grid-cols-[18rem_1fr]">
-                    <header className="flex flex-col justify-center gap-2 bg-primary p-6 text-primary-foreground lg:p-8">
+                    <header className="flex flex-col justify-center gap-2 bg-brand p-6 text-brand-foreground lg:p-8">
                       <p className="font-display text-5xl font-extrabold text-gold">
                         {age.big}
                         {age.rest && (

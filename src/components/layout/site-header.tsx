@@ -6,6 +6,7 @@ import { getNavigation, getSiteSettings } from "@/lib/site/settings";
 import { BrandLogo } from "./brand-logo";
 import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
+import { ThemeToggle } from "./theme-toggle";
 
 const linkClass =
   "hover:text-primary flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold";
@@ -58,6 +59,7 @@ export async function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {settings.darkModeEnabled && <ThemeToggle />}
           <Button
             asChild
             className="hidden bg-gold text-gold-foreground hover:bg-gold/90 sm:inline-flex"

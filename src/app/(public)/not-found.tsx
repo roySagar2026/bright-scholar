@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <section className="container-page section-y">
       <div className="mx-auto max-w-2xl space-y-6 text-center">
-        <p className="font-display text-8xl font-extrabold text-gold">404</p>
+        <p className="font-display text-7xl font-extrabold text-primary">404</p>
         <h1 className="font-display text-headline font-extrabold text-primary">
           We can&apos;t find that page
         </h1>

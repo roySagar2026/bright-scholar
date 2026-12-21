@@ -10,7 +10,7 @@ import { CtaLink } from "./cta-link";
 import { SectionHeading } from "./section-heading";
 
 const ACCENTS = [
-  { top: "border-t-primary", chip: "bg-primary text-primary-foreground" },
+  { top: "border-t-brand", chip: "bg-brand text-brand-foreground" },
   { top: "border-t-gold", chip: "bg-gold text-gold-foreground" },
   { top: "border-t-teal", chip: "bg-teal text-teal-foreground" },
 ] as const;

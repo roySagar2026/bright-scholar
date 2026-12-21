@@ -5,7 +5,7 @@ import { splitAgeLabel } from "@/lib/blocks/age-label";
 import { cn } from "@/lib/utils";
 
 const CHIPS = [
-  "bg-primary text-primary-foreground",
+  "bg-brand text-brand-foreground",
   "bg-gold text-gold-foreground",
   "bg-teal text-teal-foreground",
 ] as const;

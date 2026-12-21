@@ -13,7 +13,7 @@ export async function TopBar() {
   if (settings.topBarItems.length === 0 && settings.socialLinks.length === 0) return null;
 
   return (
-    <div className="bg-primary text-xs text-primary-foreground">
+    <div className="bg-brand text-brand-foreground">
       <div className="container-page flex items-center justify-between gap-4">
         <ul className="flex flex-wrap items-center gap-x-5">
           {settings.topBarItems.map((item, index) => {

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ThemeScript } from "@/components/layout/theme-script";
 import { TopBar } from "@/components/layout/top-bar";
-import { QuickContact } from "@/components/quick-contact/quick-contact";
+import { QuickContactFromSettings } from "@/components/quick-contact/quick-contact-from-settings";
 import { buildBrandCss } from "@/lib/site/format";
 import { getSiteSettings } from "@/lib/site/settings";
-import { QuickContactFromSettings } from "@/components/quick-contact/quick-contact-from-settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -28,6 +28,7 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <>
       {brandCss && <style dangerouslySetInnerHTML={{ __html: brandCss }} />}
+      {settings.darkModeEnabled && <ThemeScript />}
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-background p-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -36,10 +37,10 @@ export default async function PublicLayout({ children }: { children: React.React
       </a>
       <TopBar />
       <SiteHeader />
-      <main id="main">{children}</main>
+      <main id="main" tabIndex={-1} className="outline-none">
+        {children}
+      </main>
       <SiteFooter />
-      {/* Keeps the footer readable above the mobile Quick Contact bar (0 height on desktop). */}
-      <div aria-hidden="true" className="h-[var(--quick-contact-offset)] bg-primary" />
       <QuickContactFromSettings variant="floating" />
     </>
   );

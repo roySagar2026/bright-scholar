@@ -42,7 +42,7 @@ export async function AdmissionFormBlock({ data }: { data: AdmissionFormBlockDat
 
           {data.steps.length > 0 && (
             <Reveal delay={0.1} className="lg:sticky lg:top-28">
-              <aside className="space-y-5 rounded-3xl bg-primary p-6 text-primary-foreground">
+              <aside className="space-y-5 rounded-3xl bg-brand p-6 text-brand-foreground">
                 {data.stepsHeading && (
                   <h3 className="font-display text-xl font-extrabold text-gold">
                     {data.stepsHeading}

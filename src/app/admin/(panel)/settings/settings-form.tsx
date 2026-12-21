@@ -636,7 +636,7 @@ export function SettingsForm({
             {...register("darkModeEnabled")}
           />
           <Label htmlFor="darkModeEnabled">
-            Offer dark mode to visitors (toggle arrives in Step 23)
+            Show a dark mode switch to visitors (they can still use the light theme)
           </Label>
         </div>
       </Section>

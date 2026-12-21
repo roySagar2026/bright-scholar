@@ -12,7 +12,7 @@ export async function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-primary text-primary-foreground">
+    <footer className="bg-brand text-brand-foreground">
       <div className="container-page grid gap-10 section-y md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.5fr]">
         <div className="space-y-4">
           <div className="inline-block rounded-xl bg-white p-3">

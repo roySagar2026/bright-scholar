@@ -29,7 +29,7 @@ export function HeroBlock({ data, images }: BlockProps<HeroData>) {
   const image = data.imageId ? images.get(data.imageId) : undefined;
 
   return (
-    <section className="relative isolate overflow-hidden bg-primary text-primary-foreground">
+    <section className="relative isolate overflow-hidden bg-brand text-brand-foreground">
       <div
         aria-hidden="true"
         className="absolute -top-28 -left-28 -z-10 size-[28rem] rounded-full bg-gold/25 blur-3xl"
