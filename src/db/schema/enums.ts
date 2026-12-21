@@ -23,3 +23,5 @@ export const inquiryStatus = pgEnum("inquiry_status", [
   "resolved",
   "spam",
 ]);
+
+export const eventKind = pgEnum("event_kind", ["admission", "open_day", "event"]);

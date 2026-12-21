@@ -413,6 +413,17 @@ export const answerSectionSchema = z.object({
 });
 export type AnswerSectionData = z.infer<typeof answerSectionSchema>;
 
+// ─── Events and admission dates ───────────────────────────────────────────────
+
+export const eventsListSchema = z.object({
+  ...academicsIntro,
+  filter: z.enum(["all", "admission", "open_day", "event"]),
+  count: z.enum(["3", "6", "12"]),
+  ctaLabel: z.string().trim().max(30, "Button text must be 30 characters or fewer"),
+  ctaHref: optionalLink,
+});
+export type EventsListData = z.infer<typeof eventsListSchema>;
+
 // ─── registry ─────────────────────────────────────────────────────────────────
 
 export const blockDefinitions = {
@@ -1027,6 +1038,50 @@ export const blockDefinitions = {
         kind: "text",
         placeholder: "https://...",
       },
+    ],
+  },
+
+  eventsList: {
+    label: "Admission dates and events",
+    description:
+      "Upcoming dates with a calendar link and search-engine markup. Dates are managed on the Events and dates screen.",
+    schema: eventsListSchema,
+    defaults: {
+      eyebrow: "Mark your calendar",
+      heading: "Important Dates",
+      intro: "Admission windows, open days and parent meetings at Bright Scholar.",
+      filter: "all",
+      count: "6",
+      ctaLabel: "",
+      ctaHref: "",
+    } satisfies EventsListData,
+    fields: [
+      { name: "eyebrow", label: "Small label", kind: "text" },
+      { name: "heading", label: "Heading", kind: "text" },
+      { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
+      {
+        name: "filter",
+        label: "Which dates to show",
+        kind: "select",
+        options: [
+          { value: "all", label: "All upcoming dates" },
+          { value: "admission", label: "Admission dates only" },
+          { value: "open_day", label: "Open days only" },
+          { value: "event", label: "Events only" },
+        ],
+      },
+      {
+        name: "count",
+        label: "How many to show",
+        kind: "select",
+        options: [
+          { value: "3", label: "3" },
+          { value: "6", label: "6" },
+          { value: "12", label: "12" },
+        ],
+      },
+      { name: "ctaLabel", label: "Button text (leave empty for no button)", kind: "text" },
+      { name: "ctaHref", label: "Button link", kind: "text", placeholder: "/admissions" },
     ],
   },
 

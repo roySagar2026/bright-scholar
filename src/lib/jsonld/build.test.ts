@@ -11,6 +11,7 @@ import {
   type SchoolFacts,
   structuredDataWarnings,
   toE164,
+  buildEventNode,
 } from "./build";
 
 const facts: SchoolFacts = {
@@ -225,5 +226,41 @@ describe("structuredDataWarnings", () => {
     expect(texts).toContain("PIN code");
     expect(texts).toContain("Google Business Profile");
     expect(warnings.find((warning) => warning.text.includes("Year founded"))?.level).toBe("info");
+  });
+});
+
+describe("buildEventNode", () => {
+  const input = {
+    id: "e1",
+    name: "Open day",
+    description: "Campus tour",
+    startDate: "2026-12-20T10:00:00+05:30",
+    endDate: "2026-12-20T13:00:00+05:30",
+    cancelled: false,
+    venue: null,
+    url: "https://www.brightscholar.example/admissions",
+  };
+
+  it("is an in-person event at the school's address, organised by the school", () => {
+    const event = buildEventNode(facts, input);
+    expect(event["@type"]).toBe("Event");
+    expect(event.eventStatus).toBe("https://schema.org/EventScheduled");
+    expect(event.eventAttendanceMode).toBe("https://schema.org/OfflineEventAttendanceMode");
+    expect(event.organizer).toEqual({ "@id": "https://www.brightscholar.example/#school" });
+    expect(event.location).toMatchObject({
+      "@type": "Place",
+      name: "Bright Scholar",
+      address: { "@type": "PostalAddress", postalCode: "736101", addressCountry: "IN" },
+    });
+  });
+
+  it("marks cancelled events and uses a custom venue name", () => {
+    const event = buildEventNode(facts, { ...input, cancelled: true, venue: "Main hall" });
+    expect(event.eventStatus).toBe("https://schema.org/EventCancelled");
+    expect(event.location).toMatchObject({ name: "Main hall" });
+  });
+
+  it("drops the end date when there is none", () => {
+    expect(buildEventNode(facts, { ...input, endDate: undefined })).not.toHaveProperty("endDate");
   });
 });

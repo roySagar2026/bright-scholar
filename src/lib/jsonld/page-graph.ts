@@ -16,9 +16,12 @@ import {
   buildSchoolNode,
   buildWebPageNode,
   buildWebSiteNode,
+  buildEventNode,
   type SchoolFacts,
 } from "./build";
 import { schoolFactsFrom } from "./facts";
+import { getUpcomingEvents } from "@/lib/collections/events";
+import { jsonLdDates } from "@/lib/events/helpers";
 
 type PageRow = typeof pages.$inferSelect;
 type NoticeRow = typeof notices.$inferSelect;
@@ -53,9 +56,21 @@ async function collectVisibleFaqs(blocks: PageBlock[]) {
   return result;
 }
 
+async function collectVisibleEvents(blocks: PageBlock[]) {
+  const found = new Map<string, Awaited<ReturnType<typeof getUpcomingEvents>>[number]>();
+  for (const block of blocks) {
+    if (!block.visible || block.type !== "eventsList") continue;
+    const parsed = blockDefinitions.eventsList.schema.safeParse(block.data);
+    if (!parsed.success) continue;
+    for (const event of await getUpcomingEvents(parsed.data.filter, Number(parsed.data.count))) {
+      found.set(event.id, event);
+    }
+  }
+  return [...found.values()];
+}
+
 const PAGE_TYPES = { about: "AboutPage", contact: "ContactPage" } as const;
 
-/** The full graph for a published page: school, website, page, breadcrumb and FAQs. */
 export async function getPageGraph(page: PageRow) {
   const facts = await getSchoolFacts();
   const path = pagePath(page.slug);
@@ -70,6 +85,8 @@ export async function getPageGraph(page: PageRow) {
         ];
   const breadcrumb = buildBreadcrumbNode(url, crumbs);
 
+  const visibleEvents = await collectVisibleEvents(page.publishedBlocks);
+
   return buildGraph([
     buildSchoolNode(facts),
     buildWebSiteNode(facts),
@@ -83,6 +100,17 @@ export async function getPageGraph(page: PageRow) {
     }),
     breadcrumb,
     buildFaqNode(url, await collectVisibleFaqs(page.publishedBlocks)),
+    ...visibleEvents.map((event) =>
+      buildEventNode(facts, {
+        id: event.id,
+        name: event.title,
+        description: event.description,
+        ...jsonLdDates(event),
+        cancelled: event.isCancelled,
+        venue: event.venue,
+        url,
+      }),
+    ),
   ]);
 }
 
