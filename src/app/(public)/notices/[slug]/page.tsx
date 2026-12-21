@@ -56,6 +56,7 @@ export default async function NoticePage({ params }: Props) {
 
   return (
     <>
+      <JsonLd data={graph} />
       <div className="border-b bg-secondary/60">
         <div className="container-page space-y-3 py-10 lg:py-14">
           <nav aria-label="Breadcrumb" className="text-sm">

@@ -101,3 +101,79 @@ jobs:
         run: |
           pnpm db:seed
           pnpm db:seed
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: bright
+          POSTGRES_PASSWORD: bright_dev_password
+          POSTGRES_DB: bright_scholar
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bright -d bright_scholar"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CI: "true"
+      APP_ENV: local
+      DATABASE_URL: postgres://bright:bright_dev_password@localhost:5432/bright_scholar
+      STORAGE_DRIVER: local
+      # Throwaway accounts in a database that exists only for this job.
+      E2E_ADMIN_EMAIL: admin@brightscholar.example
+      E2E_EDITOR_EMAIL: editor@brightscholar.example
+      E2E_ADMIN_PASSWORD: ChangeMe-Dev-12345
+      E2E_EDITOR_PASSWORD: ChangeMe-Dev-12345
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Prepare the database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm admin:create --email "$E2E_ADMIN_EMAIL" --name "E2E Admin" --role admin --password "$E2E_ADMIN_PASSWORD"
+          pnpm admin:create --email "$E2E_EDITOR_EMAIL" --name "E2E Editor" --role editor --password "$E2E_EDITOR_PASSWORD"
+
+      - name: Build
+        run: pnpm build
+
+      - name: End-to-end and accessibility tests
+        run: pnpm e2e
+
+      - name: Lighthouse
+        run: pnpm lighthouse
+
+      - name: Upload the test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload Lighthouse results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: lighthouse-results
+          path: .lighthouseci/
+          retention-days: 14
