@@ -30,6 +30,7 @@ describe("block defaults", () => {
     "noticesList",
     "faqSection",
     "answerSection",
+    "eventsList",
   ] as const)("%s defaults pass their own schema", (type) => {
     expect(blockDefinitions[type].schema.safeParse(blockDefinitions[type].defaults).success).toBe(
       true,
@@ -251,5 +252,22 @@ describe("answerSection", () => {
   it("rejects unsafe source links", () => {
     expect(parseBlocks(block({ ...base, sourceUrl: "javascript:alert(1)" })).ok).toBe(false);
     expect(parseBlocks(block({ ...base, sourceUrl: "https://example.com/report" })).ok).toBe(true);
+  });
+});
+
+describe("eventsList", () => {
+  const base = blockDefinitions.eventsList.defaults;
+  const block = (data: Record<string, unknown>) => [
+    { id: uuid(1), type: "eventsList", visible: true, data },
+  ];
+
+  it("accepts the allowed filters and counts", () => {
+    expect(parseBlocks(block({ ...base, filter: "admission", count: "3" })).ok).toBe(true);
+  });
+
+  it("rejects unknown filters, counts and unsafe links", () => {
+    expect(parseBlocks(block({ ...base, filter: "holiday" })).ok).toBe(false);
+    expect(parseBlocks(block({ ...base, count: "50" })).ok).toBe(false);
+    expect(parseBlocks(block({ ...base, ctaHref: "javascript:alert(1)" })).ok).toBe(false);
   });
 });

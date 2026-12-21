@@ -28,6 +28,7 @@ import { GalleryAlbumsBlock } from "./gallery-albums-block";
 import { FaqBlock } from "./faq-block";
 import { NoticesBlock } from "./notices-block";
 import { AnswerSectionBlock } from "./answer-section-block";
+import { EventsBlock } from "./events-block";
 
 function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean): ReactNode {
   if (!isBlockType(block.type)) return null;
@@ -134,6 +135,10 @@ function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean):
     case "answerSection": {
       const parsed = blockDefinitions.answerSection.schema.safeParse(block.data);
       return parsed.success ? <AnswerSectionBlock key={block.id} data={parsed.data} /> : null;
+    }
+    case "eventsList": {
+      const parsed = blockDefinitions.eventsList.schema.safeParse(block.data);
+      return parsed.success ? <EventsBlock key={block.id} data={parsed.data} /> : null;
     }
     case "richText": {
       const parsed = blockDefinitions.richText.schema.safeParse(block.data);

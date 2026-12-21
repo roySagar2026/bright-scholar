@@ -9,7 +9,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { timestamps } from "../helpers";
-import { feeCategory, feeFrequency, publishStatus, staffGroup } from "./enums";
+import { eventKind, feeCategory, feeFrequency, publishStatus, staffGroup } from "./enums";
 import { media } from "./media";
 
 const mediaRef = (name: string) => uuid(name).references(() => media.id, { onDelete: "restrict" });
@@ -152,4 +152,23 @@ export const galleryImages = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("gallery_images_album_idx").on(t.albumId, t.position)],
+);
+
+export const events = pgTable(
+  "events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    kind: eventKind("kind").notNull().default("event"),
+    description: text("description"),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    isAllDay: boolean("is_all_day").notNull().default(false),
+    venue: text("venue"),
+    linkHref: text("link_href"),
+    isCancelled: boolean("is_cancelled").notNull().default(false),
+    isVisible: boolean("is_visible").notNull().default(true),
+    ...timestamps,
+  },
+  (t) => [index("events_starts_at_idx").on(t.startsAt)],
 );

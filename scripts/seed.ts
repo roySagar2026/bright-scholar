@@ -5,6 +5,7 @@ import { count } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { getDb, getPool } from "../src/db";
 import * as s from "../src/db/schema";
+import { fromIstInputValue, toIstDateValue } from "../src/lib/format";
 
 const db = getDb();
 
@@ -605,6 +606,12 @@ async function seedAdmissionsPage() {
       answer:
         "Fill in the online application form on this page with the student, parent and class details. Our admissions team then contacts you by phone to answer questions and arrange a school visit. After the visit, you submit the required documents and the fees to confirm the seat for the new session.",
     }),
+    block("eventsList", {
+      eyebrow: "Admissions",
+      heading: "Important Admission Dates",
+      filter: "all",
+      count: "6",
+    }),
     block("admissionForm"),
     block("faqSection", {
       eyebrow: "FAQs",
@@ -732,6 +739,44 @@ async function seedRedirects() {
   ]);
 }
 
+async function seedEvents() {
+  if (!(await isEmpty(s.events, "events"))) return;
+
+  const day = (offset: number) =>
+    toIstDateValue(new Date(Date.now() + offset * 24 * 60 * 60 * 1000));
+  const at = (offset: number, time: string) => fromIstInputValue(`${day(offset)}T${time}`);
+
+  await db.insert(s.events).values([
+    {
+      title: "Admissions open for the 2027-28 session",
+      kind: "admission",
+      description: "Demo dates. Change them in Admin, Events and dates.",
+      startsAt: at(0, "00:00"),
+      endsAt: at(90, "00:00"),
+      isAllDay: true,
+      venue: "School office",
+      linkHref: "/admissions",
+    },
+    {
+      title: "Open day and campus tour",
+      kind: "open_day",
+      description: "Meet the teachers, see the classrooms and ask your questions. Demo date.",
+      startsAt: at(14, "10:00"),
+      endsAt: at(14, "13:00"),
+      venue: "School campus",
+      linkHref: "/contact",
+    },
+    {
+      title: "Parent orientation for new admissions",
+      kind: "event",
+      description:
+        "A short meeting to explain routines, uniforms and school communication. Demo date.",
+      startsAt: at(45, "11:00"),
+      endsAt: at(45, "12:30"),
+    },
+  ]);
+}
+
 async function main() {
   console.log("Seeding demo data...");
   await seedSiteSettings();
@@ -751,6 +796,7 @@ async function main() {
   await seedGalleryPage();
   await seedNoticesAndFaqsPages();
   await seedRedirects();
+  await seedEvents();
   await seedNavigation();
   console.log("Done.");
 }

@@ -251,3 +251,50 @@ export function structuredDataWarnings(facts: SchoolFacts): DataWarning[] {
     warnings.push({ level: "info", text: "Year founded is optional, but it adds a useful fact." });
   return warnings;
 }
+
+export interface EventInput {
+  id: string;
+  name: string;
+  description: string | null;
+  startDate: string;
+  endDate?: string;
+  cancelled: boolean;
+  venue: string | null;
+  /** The page the event is shown on. */
+  url: string;
+}
+
+export function buildEventNode(facts: SchoolFacts, event: EventInput): JsonLdNode {
+  const hasAddress = [facts.streetAddress, facts.locality, facts.region, facts.postalCode].some(
+    Boolean,
+  );
+
+  return node({
+    "@type": "Event",
+    "@id": `${event.url}#event-${event.id}`,
+    name: event.name,
+    description: event.description,
+    startDate: event.startDate,
+    endDate: event.endDate,
+    eventStatus: event.cancelled
+      ? "https://schema.org/EventCancelled"
+      : "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: {
+      "@type": "Place",
+      name: event.venue || facts.schoolName,
+      address: hasAddress
+        ? {
+            "@type": "PostalAddress",
+            streetAddress: facts.streetAddress,
+            addressLocality: facts.locality,
+            addressRegion: facts.region,
+            postalCode: facts.postalCode,
+            addressCountry: "IN",
+          }
+        : undefined,
+    },
+    organizer: { "@id": schoolId(facts.siteUrl) },
+    url: event.url,
+  });
+}
