@@ -18,7 +18,7 @@ export type ItemFieldDef =
 
 export type FieldDef =
   | (BaseField & { kind: "text"; placeholder?: string })
-  | (BaseField & { kind: "textarea"; rows?: number })
+  | (BaseField & { kind: "textarea"; rows?: number; wordMeter?: { min: number; max: number } })
   | (BaseField & { kind: "select"; options: readonly SelectOption[] })
   | (BaseField & { kind: "media" })
   | (BaseField & { kind: "mediaList"; max: number })
@@ -393,6 +393,25 @@ export const faqSectionSchema = z.object({
     ),
 });
 export type FaqSectionData = z.infer<typeof faqSectionSchema>;
+
+// ─── Answer-first section ─────────────────────────────────────────────────────
+
+export const answerSectionSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(5, "Enter the question")
+    .max(120, "Question must be 120 characters or fewer"),
+  answer: z
+    .string()
+    .trim()
+    .min(1, "Write the direct answer")
+    .max(600, "The answer must be 600 characters or fewer"),
+  details: z.string().trim().max(2000, "Details must be 2000 characters or fewer"),
+  sourceLabel: z.string().trim().max(80, "Source name must be 80 characters or fewer"),
+  sourceUrl: optionalLink,
+});
+export type AnswerSectionData = z.infer<typeof answerSectionSchema>;
 
 // ─── registry ─────────────────────────────────────────────────────────────────
 
@@ -957,6 +976,56 @@ export const blockDefinitions = {
         kind: "text",
         placeholder: "admissions",
         hint: "Leave empty to show every FAQ, grouped by category. Categories are set on the FAQs screen.",
+      },
+    ],
+  },
+
+  answerSection: {
+    label: "Quick answer",
+    description:
+      "A question as the heading with a direct 40 to 60 word answer right under it. Search engines, voice assistants and AI tools quote these.",
+    schema: answerSectionSchema,
+    defaults: {
+      question: "What is Bright Scholar?",
+      answer:
+        "Bright Scholar is a school in Cooch Behar, West Bengal, for children from Play Group (age 2+) to Standard II (age 6+). It offers a safe campus, caring teachers and a well-planned curriculum that mixes learning with play. Parents can apply online and visit the school before taking admission.",
+      details: "",
+      sourceLabel: "",
+      sourceUrl: "",
+    } satisfies AnswerSectionData,
+    fields: [
+      {
+        name: "question",
+        label: "Question (becomes the heading)",
+        kind: "text",
+        hint: "Write it the way a parent would ask it.",
+      },
+      {
+        name: "answer",
+        label: "Direct answer",
+        kind: "textarea",
+        rows: 4,
+        wordMeter: { min: 40, max: 60 },
+        hint: "Answer in the first sentence, then add the key facts. This exact text is what gets quoted.",
+      },
+      {
+        name: "details",
+        label: "More details (optional)",
+        kind: "textarea",
+        rows: 5,
+        hint: "Blank line = new paragraph. Start lines with - for bullets.",
+      },
+      {
+        name: "sourceLabel",
+        label: "Source name (optional)",
+        kind: "text",
+        placeholder: "School prospectus 2027-28",
+      },
+      {
+        name: "sourceUrl",
+        label: "Source link (optional)",
+        kind: "text",
+        placeholder: "https://...",
       },
     ],
   },

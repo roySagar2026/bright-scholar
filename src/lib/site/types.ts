@@ -12,6 +12,11 @@ export interface SiteSettings {
   schoolName: string;
   tagline: string | null;
   address: string | null;
+  addressLocality: string | null;
+  addressRegion: string | null;
+  postalCode: string | null;
+  googleBusinessUrl: string | null;
+  foundedYear: number | null;
   mapEmbedUrl: string | null;
   phones: string[];
   emails: string[];

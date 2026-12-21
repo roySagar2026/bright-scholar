@@ -72,6 +72,14 @@ export const quickContactSchema = z
     }
   });
 
+const isHttpsUrl = (value: string) => {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
 export const siteSettingsSchema = z.object({
   schoolName: z.string().trim().min(2, "Enter the school name").max(80),
   tagline: z.string().trim().max(120),
@@ -83,6 +91,31 @@ export const siteSettingsSchema = z.object({
     .refine(
       (value) => value === "" || extractMapEmbedUrl(value) !== null,
       "Paste the embed HTML or link from Google Maps (Share, then Embed a map)",
+    ),
+  addressLocality: z.string().trim().max(60, "Keep this under 60 characters"),
+  addressRegion: z.string().trim().max(60, "Keep this under 60 characters"),
+  postalCode: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^\d{6}$/.test(value), "A PIN code has 6 digits"),
+  googleBusinessUrl: z
+    .string()
+    .trim()
+    .max(300, "That link is too long")
+    .refine(
+      (value) => value === "" || isHttpsUrl(value),
+      "Enter a full link starting with https://",
+    ),
+  foundedYear: z
+    .string()
+    .trim()
+    .refine(
+      (value) =>
+        value === "" ||
+        (/^\d{4}$/.test(value) &&
+          Number(value) >= 1800 &&
+          Number(value) <= new Date().getFullYear()),
+      "Enter a 4-digit year",
     ),
   footerText: z.string().trim().max(400),
   darkModeEnabled: z.boolean(),

@@ -6,6 +6,11 @@ const valid: SiteSettingsInput = {
   tagline: "Small Steps, Big Dreams",
   address: "Cooch Behar",
   mapEmbedUrl: "",
+  addressLocality: "Cooch Behar",
+  addressRegion: "West Bengal",
+  postalCode: "736101",
+  googleBusinessUrl: "",
+  foundedYear: "",
   footerText: "",
   darkModeEnabled: false,
   logoLightId: null,
@@ -58,6 +63,21 @@ describe("siteSettingsSchema", () => {
   it("rejects non-https social links", () => {
     const bad = { ...valid, socialLinks: [{ platform: "facebook" as const, url: "not a url" }] };
     expect(siteSettingsSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("validates the PIN code, year and Google Business link", () => {
+    expect(siteSettingsSchema.safeParse({ ...valid, postalCode: "7361" }).success).toBe(false);
+    expect(siteSettingsSchema.safeParse({ ...valid, foundedYear: "19" }).success).toBe(false);
+    expect(
+      siteSettingsSchema.safeParse({ ...valid, googleBusinessUrl: "http://x.test" }).success,
+    ).toBe(false);
+    expect(
+      siteSettingsSchema.safeParse({
+        ...valid,
+        foundedYear: "2010",
+        googleBusinessUrl: "https://g.page/x",
+      }).success,
+    ).toBe(true);
   });
 });
 

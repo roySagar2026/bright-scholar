@@ -8,6 +8,8 @@ import { getNoticeBySlug } from "@/lib/collections/notices";
 import { formatDateIst } from "@/lib/format";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { redirectIfRuleExists } from "@/lib/redirects/apply";
+import { JsonLd } from "@/components/seo/json-ld";
+import { getNoticeGraph } from "@/lib/jsonld/page-graph";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -49,6 +51,8 @@ export default async function NoticePage({ params }: Props) {
   const images = await getBlockImages(notice.imageId ? [notice.imageId] : []);
   const image = notice.imageId ? images.get(notice.imageId) : undefined;
   const date = notice.publishedAt ?? notice.createdAt;
+  const graph = await getNoticeGraph(notice, image?.url ?? null);
+  const edited = notice.updatedAt.getTime() - date.getTime() > 24 * 60 * 60 * 1000;
 
   return (
     <>
@@ -77,6 +81,15 @@ export default async function NoticePage({ params }: Props) {
           </h1>
           <p className="text-muted-foreground">
             Published <time dateTime={date.toISOString()}>{formatDateIst(date)}</time>
+            {edited && (
+              <>
+                {" "}
+                · Last updated{" "}
+                <time dateTime={notice.updatedAt.toISOString()}>
+                  {formatDateIst(notice.updatedAt)}
+                </time>
+              </>
+            )}
           </p>
         </div>
       </div>
