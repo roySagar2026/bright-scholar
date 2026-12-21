@@ -43,7 +43,7 @@ export async function EventsBlock({ data }: { data: EventsListData }) {
                   <Reveal delay={(index % 4) * 0.05}>
                     <article className="flex gap-4 rounded-3xl border bg-card p-4 shadow-soft sm:gap-6 sm:p-6">
                       <div
-                        className="grid size-20 shrink-0 place-content-center rounded-2xl bg-primary text-center text-primary-foreground"
+                        className="grid size-20 shrink-0 place-content-center rounded-2xl bg-brand text-center text-brand-foreground"
                         aria-hidden="true"
                       >
                         <span className="font-display text-3xl leading-none font-extrabold">

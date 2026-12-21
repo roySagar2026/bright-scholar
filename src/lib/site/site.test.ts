@@ -34,6 +34,7 @@ describe("format helpers", () => {
 
   it("only emits valid hex colors", () => {
     expect(buildBrandCss({ primary: "#112233" })).toContain("--primary:#112233");
+    expect(buildBrandCss({ primary: "#112233" })).toContain("--brand:#112233");
     expect(buildBrandCss({ primary: "red;} body{display:none" })).toBe("");
   });
 });

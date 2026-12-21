@@ -23,7 +23,7 @@
   --accent-foreground: #0f2f66;
   --destructive: #c62828;
   --border: #d9e2f1;
-  --input: #c7d3e8;
+  --input: #7d8cab;
   --ring: #1f56b8;
 
   /* Brand extras */
@@ -35,6 +35,9 @@
   --whatsapp: #25d366;
   --whatsapp-foreground: #052e16;
   --quick-contact-offset: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+
+  --brand: #0f2f66;
+  --brand-foreground: #ffffff;
 }
 
 .dark {
@@ -54,13 +57,16 @@
   --accent-foreground: #eef3fb;
   --destructive: #ef6a6a;
   --border: #21407a;
-  --input: #2a4a88;
+  --input: #5a78b4;
   --ring: #f5b50a;
 
   --gold: #f5b50a;
   --gold-foreground: #0a1f44;
   --teal: #2fc4b2;
   --teal-foreground: #05211d;
+
+  --brand: #0f2f66;
+  --brand-foreground: #ffffff;
 }
 
 @media (min-width: 48rem) {
@@ -92,6 +98,8 @@
   --color-gold-foreground: var(--gold-foreground);
   --color-teal: var(--teal);
   --color-teal-foreground: var(--teal-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -172,5 +180,26 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* Scroll-reveal: content is visible by default. Only sections below the fold are hidden and then revealed. */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: none;
+}
+
+[data-reveal="done"] {
+  transition:
+    opacity 0.5s var(--ease-out-expo),
+    transform 0.5s var(--ease-out-expo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

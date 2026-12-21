@@ -10,7 +10,7 @@ export function CtaBannerBlock({ data, images }: BlockProps<CtaBannerData>) {
   const image = data.imageId ? images.get(data.imageId) : undefined;
 
   return (
-    <section className="relative isolate overflow-hidden bg-primary text-primary-foreground">
+    <section className="relative isolate overflow-hidden bg-brand text-brand-foreground">
       <div
         aria-hidden="true"
         className="absolute -right-20 -bottom-24 -z-10 size-96 rounded-full bg-gold/20 blur-2xl"

@@ -64,7 +64,7 @@ export function QuickContact({
       ariaLabel: "Call the school",
       href: links.tel,
       icon: <Icon icon={Phone} size="lg" />,
-      colors: "bg-primary text-primary-foreground",
+      colors: "bg-brand text-brand-foreground",
       external: false,
     },
     {
