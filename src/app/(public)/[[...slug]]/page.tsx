@@ -6,6 +6,8 @@ import { redirectIfRuleExists } from "@/lib/redirects/apply";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getMediaUrlById } from "@/lib/seo/queries";
 import { pagePath } from "@/lib/seo/urls";
+import { JsonLd } from "@/components/seo/json-ld";
+import { getPageGraph } from "@/lib/jsonld/page-graph";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -42,5 +44,16 @@ export default async function PublicPage({ params }: Props) {
     notFound();
   }
 
-  return <PageContent title={page.title} blocks={page.publishedBlocks} />;
+  const graph = await getPageGraph(page);
+
+  return (
+    <>
+      <JsonLd data={graph} />
+      <PageContent
+        title={page.title}
+        blocks={page.publishedBlocks}
+        updatedAt={page.publishedAt ?? page.updatedAt}
+      />
+    </>
+  );
 }

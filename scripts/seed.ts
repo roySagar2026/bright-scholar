@@ -22,6 +22,9 @@ async function seedSiteSettings() {
     schoolName: "Bright Scholar",
     tagline: "Small Steps, Big Dreams",
     address: "Demo Road, Cooch Behar, West Bengal 736101, India",
+    addressLocality: "Cooch Behar",
+    addressRegion: "West Bengal",
+    postalCode: "736101",
     mapEmbedUrl: "https://maps.google.com/maps?q=Cooch%20Behar%2C%20West%20Bengal&output=embed",
     phones: ["+91 XXXXXXXXXX"],
     emails: ["info@brightscholar.example"],
@@ -457,6 +460,18 @@ async function seedNavigation() {
     .values(footer.map((item, position) => ({ menu: "footer" as const, ...item, position })));
 }
 
+function block(type: keyof typeof blockDefinitions, override: Record<string, unknown> = {}) {
+  return {
+    id: randomUUID(),
+    type,
+    visible: true,
+    data: { ...structuredClone(blockDefinitions[type].defaults), ...override } as Record<
+      string,
+      unknown
+    >,
+  };
+}
+
 async function seedHomeBlocks() {
   const [home] = await db.select().from(s.pages).where(eq(s.pages.key, "home")).limit(1);
   if (!home || home.draftBlocks.length > 0 || home.publishedBlocks.length > 0) {
@@ -465,23 +480,17 @@ async function seedHomeBlocks() {
   }
   console.log("+ home sections: seeding all home page sections");
 
-  const blocks = (
-    [
-      "hero",
-      "featureStrip",
-      "about",
-      "facilitiesGrid",
-      "classesShowcase",
-      "ctaBanner",
-      "galleryStrip",
-      "testimonialsSlider",
-    ] as const
-  ).map((type) => ({
-    id: randomUUID(),
-    type,
-    visible: true,
-    data: structuredClone(blockDefinitions[type].defaults) as Record<string, unknown>,
-  }));
+  const blocks = [
+    block("hero"),
+    block("featureStrip"),
+    block("answerSection"),
+    block("about"),
+    block("facilitiesGrid"),
+    block("classesShowcase"),
+    block("ctaBanner"),
+    block("galleryStrip"),
+    block("testimonialsSlider"),
+  ];
 
   await db
     .update(s.pages)
@@ -587,14 +596,22 @@ async function seedAdmissionsPage() {
     console.log("- admissions sections: already set, skipped");
     return;
   }
-  console.log("+ admissions sections: seeding photo slider and application form");
+  console.log("+ admissions sections: seeding slider, answer, application form and FAQs");
 
-  const blocks = (["photoSlider", "admissionForm"] as const).map((type) => ({
-    id: randomUUID(),
-    type,
-    visible: true,
-    data: structuredClone(blockDefinitions[type].defaults) as Record<string, unknown>,
-  }));
+  const blocks = [
+    block("photoSlider"),
+    block("answerSection", {
+      question: "How do I apply for admission at Bright Scholar?",
+      answer:
+        "Fill in the online application form on this page with the student, parent and class details. Our admissions team then contacts you by phone to answer questions and arrange a school visit. After the visit, you submit the required documents and the fees to confirm the seat for the new session.",
+    }),
+    block("admissionForm"),
+    block("faqSection", {
+      eyebrow: "FAQs",
+      heading: "Admission Questions",
+      category: "admissions",
+    }),
+  ];
 
   await db
     .update(s.pages)

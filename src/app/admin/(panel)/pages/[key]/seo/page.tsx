@@ -11,6 +11,8 @@ import { getDefaultOgImageUrl } from "@/lib/seo/queries";
 import { pagePath } from "@/lib/seo/urls";
 import { getSiteSettings } from "@/lib/site/settings";
 import { SeoForm } from "./seo-form";
+import { getPageGraph } from "@/lib/jsonld/page-graph";
+import { JsonLdPreview } from "./jsonld-preview";
 
 export const metadata = { title: "SEO settings" };
 
@@ -24,6 +26,7 @@ export default async function PageSeoPage({ params }: { params: Promise<{ key: s
 
   const db = getDb();
   const settings = await getSiteSettings();
+  const graph = await getPageGraph(page);
   const latest = await db.select().from(media).orderBy(desc(media.createdAt)).limit(200);
   const missing =
     page.ogImageId && !latest.some((item) => item.id === page.ogImageId) ? [page.ogImageId] : [];
@@ -70,6 +73,7 @@ export default async function PageSeoPage({ params }: { params: Promise<{ key: s
         }}
         mediaItems={[...latest, ...extra].map(toMediaItem)}
       />
+      <JsonLdPreview data={graph} />
     </div>
   );
 }

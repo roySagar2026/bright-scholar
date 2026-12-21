@@ -27,6 +27,7 @@ import { ContactSectionBlock } from "./contact-section-block";
 import { GalleryAlbumsBlock } from "./gallery-albums-block";
 import { FaqBlock } from "./faq-block";
 import { NoticesBlock } from "./notices-block";
+import { AnswerSectionBlock } from "./answer-section-block";
 
 function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean): ReactNode {
   if (!isBlockType(block.type)) return null;
@@ -129,6 +130,10 @@ function renderBlock(block: PageBlock, images: BlockImages, afterHero: boolean):
     case "faqSection": {
       const parsed = blockDefinitions.faqSection.schema.safeParse(block.data);
       return parsed.success ? <FaqBlock key={block.id} data={parsed.data} /> : null;
+    }
+    case "answerSection": {
+      const parsed = blockDefinitions.answerSection.schema.safeParse(block.data);
+      return parsed.success ? <AnswerSectionBlock key={block.id} data={parsed.data} /> : null;
     }
     case "richText": {
       const parsed = blockDefinitions.richText.schema.safeParse(block.data);

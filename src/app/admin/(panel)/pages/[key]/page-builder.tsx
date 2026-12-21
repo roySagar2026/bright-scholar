@@ -22,6 +22,7 @@ import {
 import type { MediaItem } from "@/lib/media/types";
 import { discardDraftAction, publishPageAction, saveDraftAction } from "../actions";
 import { MediaMultiPicker } from "@/components/admin/media-multi-picker";
+import { countWords } from "@/lib/text";
 
 const controlClass =
   "border-input bg-background w-full rounded-md border px-3 text-sm focus-visible:outline-2";
@@ -178,6 +179,21 @@ function ListEditor({
   );
 }
 
+function WordMeter({ text, min, max }: { text: string; min: number; max: number }) {
+  const words = countWords(text);
+  const good = words >= min && words <= max;
+  return (
+    <p className={good ? "text-xs text-teal" : "text-xs text-muted-foreground"}>
+      {words} words (aim for {min} to {max}).{" "}
+      {good
+        ? "Good length for search and voice answers."
+        : words < min
+          ? "A little short. Add the key facts."
+          : "A little long. Trim it to the essentials."}
+    </p>
+  );
+}
+
 function FieldEditor({
   field,
   idPrefix,
@@ -247,6 +263,9 @@ function FieldEditor({
           onChange={(e) => onChange(e.target.value)}
           className={`${controlClass} min-h-28 py-2`}
         />
+      )}
+      {field.kind === "textarea" && field.wordMeter && (
+        <WordMeter text={text} {...field.wordMeter} />
       )}
       {field.kind === "select" && (
         <SelectControl id={id} value={text} options={field.options} onChange={onChange} />

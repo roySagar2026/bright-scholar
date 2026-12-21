@@ -5,6 +5,8 @@ import { getDb } from "@/db";
 import { pages } from "@/db/schema";
 import { requireUser } from "@/lib/auth/guards";
 import { DESCRIPTION_LIMITS, lengthState, TITLE_LIMITS } from "@/lib/seo/lengths";
+import { structuredDataWarnings } from "@/lib/jsonld/build";
+import { getSchoolFacts } from "@/lib/jsonld/page-graph";
 
 export const metadata = { title: "SEO" };
 
@@ -18,6 +20,7 @@ const STATE_BADGE = {
 export default async function SeoOverviewPage() {
   await requireUser();
   const rows = await getDb().select().from(pages).orderBy(asc(pages.slug));
+  const warnings = structuredDataWarnings(await getSchoolFacts());
 
   return (
     <div className="space-y-6">
@@ -32,6 +35,36 @@ export default async function SeoOverviewPage() {
           .
         </p>
       </header>
+
+      <section className="space-y-3 rounded-xl border bg-card p-4 shadow-soft sm:p-6">
+        <h2 className="font-display text-xl font-bold">Business details for search engines</h2>
+        {warnings.length === 0 ? (
+          <p className="text-sm text-teal">Everything search engines look for is filled in.</p>
+        ) : (
+          <ul className="space-y-2 text-sm">
+            {warnings.map((warning) => (
+              <li key={warning.text} className="flex gap-2">
+                <span
+                  className={
+                    warning.level === "warning"
+                      ? "font-semibold text-destructive"
+                      : "font-semibold text-muted-foreground"
+                  }
+                >
+                  {warning.level === "warning" ? "Fix:" : "Tip:"}
+                </span>
+                {warning.text}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link
+          href="/admin/settings"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
+        >
+          Edit in Site settings
+        </Link>
+      </section>
 
       <div className="overflow-x-auto rounded-xl border bg-card shadow-soft">
         <table className="w-full text-left text-sm">

@@ -29,6 +29,7 @@ describe("block defaults", () => {
     "galleryAlbums",
     "noticesList",
     "faqSection",
+    "answerSection",
   ] as const)("%s defaults pass their own schema", (type) => {
     expect(blockDefinitions[type].schema.safeParse(blockDefinitions[type].defaults).success).toBe(
       true,
@@ -227,5 +228,28 @@ describe("noticesList", () => {
   it("only accepts the allowed counts", () => {
     expect(parseBlocks(block({ ...base, count: "6" })).ok).toBe(true);
     expect(parseBlocks(block({ ...base, count: "100" })).ok).toBe(false);
+  });
+});
+
+describe("answerSection", () => {
+  const base = blockDefinitions.answerSection.defaults;
+  const block = (data: Record<string, unknown>) => [
+    { id: uuid(1), type: "answerSection", visible: true, data },
+  ];
+
+  it("ships a default answer of 40 to 60 words", () => {
+    const words = base.answer.split(/\s+/).filter(Boolean).length;
+    expect(words).toBeGreaterThanOrEqual(40);
+    expect(words).toBeLessThanOrEqual(60);
+  });
+
+  it("requires a question and an answer", () => {
+    expect(parseBlocks(block({ ...base, question: "Hi?" })).ok).toBe(false);
+    expect(parseBlocks(block({ ...base, answer: "  " })).ok).toBe(false);
+  });
+
+  it("rejects unsafe source links", () => {
+    expect(parseBlocks(block({ ...base, sourceUrl: "javascript:alert(1)" })).ok).toBe(false);
+    expect(parseBlocks(block({ ...base, sourceUrl: "https://example.com/report" })).ok).toBe(true);
   });
 });

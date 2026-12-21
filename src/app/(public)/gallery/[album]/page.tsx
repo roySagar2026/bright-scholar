@@ -5,6 +5,8 @@ import { AlbumGallery } from "@/components/gallery/album-gallery";
 import { getAlbumBySlug } from "@/lib/collections/gallery";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { redirectIfRuleExists } from "@/lib/redirects/apply";
+import { JsonLd } from "@/components/seo/json-ld";
+import { getAlbumGraph } from "@/lib/jsonld/page-graph";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -39,9 +41,11 @@ export default async function AlbumPage({ params }: Props) {
     notFound();
   }
   const { album, photos } = data;
+  const graph = await getAlbumGraph(album.title, slug, album.description);
 
   return (
     <>
+      <JsonLd data={graph} />
       <div className="border-b bg-secondary/60">
         <div className="container-page space-y-3 py-10 lg:py-14">
           <nav aria-label="Breadcrumb" className="text-sm">

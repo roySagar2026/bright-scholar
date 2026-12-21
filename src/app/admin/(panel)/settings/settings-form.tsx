@@ -141,6 +141,61 @@ export function SettingsForm({
         >
           <Input id="mapEmbedUrl" {...register("mapEmbedUrl")} />
         </Field>
+        <div className="grid gap-5 md:grid-cols-3">
+          <Field id="addressLocality" label="City or town" error={errors.addressLocality?.message}>
+            <Input
+              id="addressLocality"
+              autoComplete="address-level2"
+              {...register("addressLocality")}
+            />
+          </Field>
+          <Field id="addressRegion" label="State" error={errors.addressRegion?.message}>
+            <Input
+              id="addressRegion"
+              autoComplete="address-level1"
+              {...register("addressRegion")}
+            />
+          </Field>
+          <Field
+            id="postalCode"
+            label="PIN code"
+            hint="6 digits"
+            error={errors.postalCode?.message}
+          >
+            <Input
+              id="postalCode"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              {...register("postalCode")}
+            />
+          </Field>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Field
+            id="foundedYear"
+            label="Year founded (optional)"
+            error={errors.foundedYear?.message}
+          >
+            <Input
+              id="foundedYear"
+              inputMode="numeric"
+              placeholder="2010"
+              {...register("foundedYear")}
+            />
+          </Field>
+          <Field
+            id="googleBusinessUrl"
+            label="Google Business Profile link (optional)"
+            hint="Helps search and AI engines recognise your school. Add it once your profile exists."
+            error={errors.googleBusinessUrl?.message}
+          >
+            <Input
+              id="googleBusinessUrl"
+              placeholder="https://..."
+              {...register("googleBusinessUrl")}
+            />
+          </Field>
+        </div>
         <Field id="footerText" label="Footer text" error={errors.footerText?.message}>
           <Input id="footerText" {...register("footerText")} />
         </Field>
