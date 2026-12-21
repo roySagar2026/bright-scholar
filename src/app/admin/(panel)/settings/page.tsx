@@ -32,6 +32,7 @@ export default async function SettingsPage() {
     postalCode: row.postalCode ?? "",
     googleBusinessUrl: row.googleBusinessUrl ?? "",
     foundedYear: row.foundedYear ? String(row.foundedYear) : "",
+    accreditation: row.accreditation ?? "",
     mapEmbedUrl: row.mapEmbedUrl ?? "",
     footerText: row.footerText ?? "",
     darkModeEnabled: row.darkModeEnabled,

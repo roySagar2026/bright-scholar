@@ -5,6 +5,7 @@ export interface SitemapSource {
   pages: { slug: string; noindex: boolean; lastModified: Date | null }[];
   albums: { slug: string }[];
   notices: { slug: string; lastModified: Date | null }[];
+  extraPaths: string[];
 }
 
 export function buildSitemapEntries(siteUrl: string, source: SitemapSource): MetadataRoute.Sitemap {
@@ -30,6 +31,10 @@ export function buildSitemapEntries(siteUrl: string, source: SitemapSource): Met
       lastModified: notice.lastModified ?? undefined,
       priority: 0.5,
     });
+  }
+
+  for (const path of source.extraPaths) {
+    entries.push({ url: absoluteUrl(path, siteUrl), priority: 0.6 });
   }
 
   return entries;

@@ -195,6 +195,14 @@ export function SettingsForm({
               {...register("googleBusinessUrl")}
             />
           </Field>
+          <Field
+            id="accreditation"
+            label="Affiliation and recognition (optional)"
+            hint="For example the board you are affiliated with and your number. Published on the Key facts page. Leave it empty until you have real details: text starting with 'Demo' is never published."
+            error={errors.accreditation?.message}
+          >
+            <Input id="accreditation" {...register("accreditation")} />
+          </Field>
         </div>
         <Field id="footerText" label="Footer text" error={errors.footerText?.message}>
           <Input id="footerText" {...register("footerText")} />

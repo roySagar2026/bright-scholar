@@ -29,6 +29,7 @@ export async function saveSiteSettingsAction(input: unknown): Promise<SaveResult
     postalCode: v.postalCode || null,
     googleBusinessUrl: v.googleBusinessUrl || null,
     foundedYear: v.foundedYear ? Number(v.foundedYear) : null,
+    accreditation: v.accreditation || null,
     mapEmbedUrl: extractMapEmbedUrl(v.mapEmbedUrl),
     footerText: v.footerText || null,
     darkModeEnabled: v.darkModeEnabled,

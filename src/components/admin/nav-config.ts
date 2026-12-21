@@ -18,6 +18,8 @@ import {
   Newspaper,
   ArrowRightLeft,
   CalendarDays,
+  Bot,
+  MapPinned,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -44,6 +46,8 @@ export const adminNav: AdminNavItem[] = [
   { label: "Inquiries", href: "/admin/inquiries", icon: Inbox, ready: true },
   { label: "SEO", href: "/admin/seo", icon: Search, ready: true },
   { label: "Redirects", href: "/admin/redirects", icon: ArrowRightLeft, ready: true },
+  { label: "AI crawlers", href: "/admin/ai-crawlers", icon: Bot, adminOnly: true, ready: true },
+  { label: "Local listings guide", href: "/admin/local-seo", icon: MapPinned, ready: true },
   {
     label: "Site settings",
     href: "/admin/settings",

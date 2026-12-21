@@ -117,6 +117,7 @@ export const siteSettingsSchema = z.object({
           Number(value) <= new Date().getFullYear()),
       "Enter a 4-digit year",
     ),
+  accreditation: z.string().trim().max(300, "Keep this under 300 characters"),
   footerText: z.string().trim().max(400),
   darkModeEnabled: z.boolean(),
   logoLightId: mediaId,

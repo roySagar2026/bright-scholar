@@ -19,7 +19,13 @@ export function normalizePath(input: string): string {
 }
 
 const RESERVED_PREFIXES = ["/admin", "/api", "/media", "/preview", "/_next"];
-const RESERVED_EXACT = ["/sitemap.xml", "/robots.txt", "/llms.txt", "/about-facts"];
+const RESERVED_EXACT = [
+  "/sitemap.xml",
+  "/robots.txt",
+  "/llms.txt",
+  "/llms-full.txt",
+  "/about/facts",
+];
 
 export function isReservedPath(input: string): boolean {
   const path = normalizePath(input);

@@ -12,6 +12,7 @@ describe("buildSitemapEntries", () => {
     ],
     albums: [{ slug: "annual-day" }],
     notices: [{ slug: "winter-break", lastModified: new Date("2026-12-10T00:00:00Z") }],
+    extraPaths: ["/about/facts"],
   });
 
   it("lists the home page first with the highest priority", () => {
@@ -34,5 +35,9 @@ describe("buildSitemapEntries", () => {
     expect(entries.find((entry) => entry.url.endsWith("/about"))?.lastModified).toEqual(
       new Date("2026-12-01T00:00:00Z"),
     );
+  });
+
+  it("includes extra public pages", () => {
+    expect(entries.map((entry) => entry.url)).toContain("https://example.com/about/facts");
   });
 });
