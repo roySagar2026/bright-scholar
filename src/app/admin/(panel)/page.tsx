@@ -36,7 +36,7 @@ export default async function DashboardPage({
     <div className="space-y-8">
       <header>
         <h1 className="font-display text-headline font-bold">Welcome, {user.name}</h1>
-        <p className="text-muted-foreground">Manage everything on the Bright Scholar website.</p>
+        <p className="text-muted-foreground">Manage everything on the AGM INTL SCHOOL website.</p>
       </header>
 
       {forbidden && (

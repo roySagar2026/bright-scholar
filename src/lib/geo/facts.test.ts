@@ -3,7 +3,7 @@ import type { SchoolFacts } from "@/lib/jsonld/build";
 import { buildFactsModel, factsToMarkdown, type FactsInput, isPlaceholderText } from "./facts";
 
 const facts: SchoolFacts = {
-  schoolName: "Bright Scholar",
+  schoolName: "AGM INTL SCHOOL",
   siteUrl: "https://www.brightscholar.example/",
   description: null,
   logoUrl: null,
@@ -53,7 +53,7 @@ describe("buildFactsModel", () => {
 
   it("summarises the school and its age range", () => {
     expect(model.summary).toBe(
-      "Bright Scholar is a school in Cooch Behar, West Bengal, India for children from Play Group (2+ years) to Standard II (6+ years).",
+      "AGM INTL SCHOOL is a school in Cooch Behar, West Bengal, India for children from Play Group (2+ years) to Standard II (6+ years).",
     );
   });
 
@@ -131,7 +131,7 @@ describe("buildFactsModel", () => {
       classes: [],
       accreditation: null,
     });
-    expect(sparse.summary).toBe("Bright Scholar is a school.");
+    expect(sparse.summary).toBe("AGM INTL SCHOOL is a school.");
     expect(sparse.glance.map((item) => item.label)).toEqual(["Name", "Type", "Website"]);
   });
 });
@@ -141,8 +141,8 @@ describe("factsToMarkdown", () => {
 
   it("starts with a title and a summary quote", () => {
     const lines = markdown.split("\n");
-    expect(lines[0]).toBe("# Bright Scholar: key facts");
-    expect(lines[2]).toMatch(/^> Bright Scholar is a school/);
+    expect(lines[0]).toBe("# AGM INTL SCHOOL: key facts");
+    expect(lines[2]).toMatch(/^> AGM INTL SCHOOL is a school/);
   });
 
   it("links each statement to its absolute source URL", () => {

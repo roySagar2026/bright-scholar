@@ -113,7 +113,7 @@ export function AdminShell({ user, badges, children }: AdminShellProps) {
 
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r bg-background lg:flex">
         <div className="border-b p-5">
-          <p className="font-display text-xl font-bold">Bright Scholar</p>
+          <p className="font-display text-xl font-bold">AGM INTL SCHOOL</p>
           <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             Admin
           </p>
@@ -134,7 +134,7 @@ export function AdminShell({ user, badges, children }: AdminShellProps) {
             </SheetTrigger>
             <SheetContent side="left" className="flex w-72 flex-col p-0">
               <SheetHeader className="border-b p-5">
-                <SheetTitle className="font-display">Bright Scholar Admin</SheetTitle>
+                <SheetTitle className="font-display">AGM INTL SCHOOL Admin</SheetTitle>
               </SheetHeader>
               <div className="flex-1 overflow-y-auto p-3">
                 <NavLinks role={user.role} badges={badges} onNavigate={() => setOpen(false)} />
@@ -142,7 +142,7 @@ export function AdminShell({ user, badges, children }: AdminShellProps) {
               <UserBox user={user} />
             </SheetContent>
           </Sheet>
-          <p className="font-display font-bold">Bright Scholar Admin</p>
+          <p className="font-display font-bold">AGM INTL SCHOOL Admin</p>
         </header>
 
         <main id="admin-main" className="container-page py-6 lg:py-10">

@@ -20,7 +20,7 @@ const serverSchema = z
     SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
     SMTP_USER: z.string().min(1).optional(),
     SMTP_PASSWORD: z.string().min(1).optional(),
-    SMTP_FROM: z.string().min(3).default("Bright Scholar <no-reply@brightscholar.example>"),
+    SMTP_FROM: z.string().min(3).default("AGM INTL SCHOOL <no-reply@brightscholar.example>"),
     ADMISSIONS_NOTIFY_EMAIL: z.email().optional(),
     IP_HASH_SALT: z.string().min(8).default("local-dev-salt-change-me"),
   })

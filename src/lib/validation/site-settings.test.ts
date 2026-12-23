@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type SiteSettingsInput, siteSettingsSchema } from "./site-settings";
 
 const valid: SiteSettingsInput = {
-  schoolName: "Bright Scholar",
+  schoolName: "AGM INTL SCHOOL",
   tagline: "Small Steps, Big Dreams",
   address: "Cooch Behar",
   mapEmbedUrl: "",

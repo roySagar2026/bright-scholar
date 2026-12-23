@@ -5,7 +5,7 @@ const publicSchema = z.object({
     (val) => (val === "" ? undefined : val),
     z.url().default("http://localhost:3000"),
   ),
-  NEXT_PUBLIC_SITE_NAME: z.string().min(1).default("Bright Scholar"),
+  NEXT_PUBLIC_SITE_NAME: z.string().min(1).default("AGM INTL SCHOOL"),
   NEXT_PUBLIC_MEDIA_BASE_URL: z.preprocess(
     (val) => (val === "" ? undefined : val),
     z.url().optional(),

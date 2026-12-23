@@ -32,7 +32,7 @@ describe("buildSchoolNotification", () => {
     data,
     phone: "9876543210",
     reference: "BS-3F9A1C",
-    schoolName: "Bright Scholar",
+    schoolName: "AGM INTL SCHOOL",
     inboxUrl: "http://localhost:3000/admin/inquiries",
   });
 
@@ -57,7 +57,7 @@ describe("buildSchoolNotification", () => {
       data: { ...data, studentName: "Eve\r\nBcc: x@evil.test" },
       phone: "9876543210",
       reference: "BS-000000",
-      schoolName: "Bright Scholar",
+      schoolName: "AGM INTL SCHOOL",
       inboxUrl: "x",
     });
     expect(result.subject).not.toMatch(/[\r\n]/);
@@ -70,7 +70,7 @@ describe("buildParentConfirmation", () => {
       data,
       phone: "9876543210",
       reference: "BS-3F9A1C",
-      schoolName: "Bright Scholar",
+      schoolName: "AGM INTL SCHOOL",
     });
     expect(subject).toContain("BS-3F9A1C");
     expect(text).toContain("Nursery");

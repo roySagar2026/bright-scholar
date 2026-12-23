@@ -8,7 +8,7 @@ describe("buildContactNotification", () => {
     email: "",
     message: "What are the school timings?",
     reference: "BS-1A2B3C",
-    schoolName: "Bright Scholar",
+    schoolName: "AGM INTL SCHOOL",
     inboxUrl: "http://localhost:3000/admin/inquiries",
   };
 
@@ -32,7 +32,7 @@ describe("buildContactConfirmation", () => {
       name: "Demo Parent",
       message: "Hello there",
       reference: "BS-1A2B3C",
-      schoolName: "Bright Scholar",
+      schoolName: "AGM INTL SCHOOL",
     });
     expect(subject).toContain("BS-1A2B3C");
     expect(text).toContain("Hello there");

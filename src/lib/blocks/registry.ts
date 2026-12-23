@@ -433,7 +433,7 @@ export const blockDefinitions = {
       "The big opening section with headline, two buttons and a photo. Use once, at the top.",
     schema: heroSchema,
     defaults: {
-      eyebrow: "Welcome to Bright Scholar",
+      eyebrow: "Welcome to AGM INTL SCHOOL",
       headline: "Building Bright Minds",
       highlight: "for a Better Tomorrow",
       text: "We provide quality education in a safe, positive and inspiring environment in Cooch Behar, helping every child discover their potential.",
@@ -509,8 +509,8 @@ export const blockDefinitions = {
     schema: aboutSchema,
     defaults: {
       eyebrow: "About Us",
-      heading: "Welcome to Bright Scholar",
-      body: "Bright Scholar is committed to providing high-quality early education in Cooch Behar. Our goal is to create a nurturing environment where every child feels valued, encouraged and inspired to reach their full potential.",
+      heading: "Welcome to AGM INTL SCHOOL",
+      body: "AGM INTL SCHOOL is committed to providing high-quality early education in Cooch Behar. Our goal is to create a nurturing environment where every child feels valued, encouraged and inspired to reach their full potential.",
       bullets: [
         { text: "Well-structured and modern curriculum" },
         { text: "Focus on academics, character and confidence" },
@@ -618,7 +618,7 @@ export const blockDefinitions = {
     schema: galleryStripSchema,
     defaults: {
       eyebrow: "Gallery",
-      heading: "Life at Bright Scholar",
+      heading: "Life at AGM INTL SCHOOL",
       intro: "A glimpse of everyday moments on our campus.",
       photos: [],
       ctaLabel: "View All Photos",
@@ -662,7 +662,7 @@ export const blockDefinitions = {
     schema: founderStorySchema,
     defaults: {
       eyebrow: "Our Story",
-      heading: "How Bright Scholar Began",
+      heading: "How AGM INTL SCHOOL Began",
       body: "This is demo text. Replace it with the real story: who started the school, when, and what inspired them.\n\nTell parents about the early days, the first students and the values the school was built on.",
       founderName: "Founder Name",
       founderRole: "Founder and Chairperson",
@@ -700,7 +700,7 @@ export const blockDefinitions = {
     defaults: {
       eyebrow: "About The School",
       heading: "A Place Where Children Grow",
-      body: "Bright Scholar is a school in Cooch Behar for children from Play Group to Standard II. Our classrooms are warm, our teachers are caring, and every day mixes learning with play.\n\nDemo text: replace this with your own description of the school.",
+      body: "AGM INTL SCHOOL is a school in Cooch Behar for children from Play Group to Standard II. Our classrooms are warm, our teachers are caring, and every day mixes learning with play.\n\nDemo text: replace this with your own description of the school.",
       mission:
         "To give every child a safe, joyful and well-structured start to learning, built on care, curiosity and good character.",
       vision:
@@ -744,7 +744,7 @@ export const blockDefinitions = {
     defaults: {
       eyebrow: "Our Leadership",
       heading: "The People Behind Our School",
-      intro: "Meet the team that guides Bright Scholar every day.",
+      intro: "Meet the team that guides AGM INTL SCHOOL every day.",
     } satisfies LeadershipTeamData,
     fields: [
       { name: "eyebrow", label: "Small label", kind: "text" },
@@ -997,9 +997,9 @@ export const blockDefinitions = {
       "A question as the heading with a direct 40 to 60 word answer right under it. Search engines, voice assistants and AI tools quote these.",
     schema: answerSectionSchema,
     defaults: {
-      question: "What is Bright Scholar?",
+      question: "What is AGM INTL SCHOOL?",
       answer:
-        "Bright Scholar is a school in Cooch Behar, West Bengal, for children from Play Group (age 2+) to Standard II (age 6+). It offers a safe campus, caring teachers and a well-planned curriculum that mixes learning with play. Parents can apply online and visit the school before taking admission.",
+        "AGM INTL SCHOOL is a school in Cooch Behar, West Bengal, for children from Play Group (age 2+) to Standard II (age 6+). It offers a safe campus, caring teachers and a well-planned curriculum that mixes learning with play. Parents can apply online and visit the school before taking admission.",
       details: "",
       sourceLabel: "",
       sourceUrl: "",
@@ -1049,7 +1049,7 @@ export const blockDefinitions = {
     defaults: {
       eyebrow: "Mark your calendar",
       heading: "Important Dates",
-      intro: "Admission windows, open days and parent meetings at Bright Scholar.",
+      intro: "Admission windows, open days and parent meetings at AGM INTL SCHOOL.",
       filter: "all",
       count: "6",
       ctaLabel: "",

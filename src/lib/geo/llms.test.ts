@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { buildLlmsTxt } from "./llms";
 
 const base = {
-  schoolName: "Bright Scholar",
+  schoolName: "AGM INTL SCHOOL",
   siteUrl: "https://www.brightscholar.example/",
-  summary: "Bright Scholar is a school in Cooch Behar.",
+  summary: "AGM INTL SCHOOL is a school in Cooch Behar.",
   pages: [
     { title: "Home", path: "/", description: "Welcome." },
     { title: "Admissions", path: "/admissions", description: "How to\napply   online" },
@@ -18,13 +18,13 @@ describe("buildLlmsTxt", () => {
   const lines = text.split("\n");
 
   it("opens with an H1 name and a blockquote summary", () => {
-    expect(lines[0]).toBe("# Bright Scholar");
-    expect(lines[2]).toBe("> Bright Scholar is a school in Cooch Behar.");
+    expect(lines[0]).toBe("# AGM INTL SCHOOL");
+    expect(lines[2]).toBe("> AGM INTL SCHOOL is a school in Cooch Behar.");
   });
 
   it("links the key facts first, with absolute URLs", () => {
     expect(text).toContain(
-      "- [Key facts about Bright Scholar](https://www.brightscholar.example/about/facts)",
+      "- [Key facts about AGM INTL SCHOOL](https://www.brightscholar.example/about/facts)",
     );
     expect(text).toContain("](https://www.brightscholar.example/llms-full.txt)");
   });

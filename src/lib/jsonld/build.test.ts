@@ -15,7 +15,7 @@ import {
 } from "./build";
 
 const facts: SchoolFacts = {
-  schoolName: "Bright Scholar",
+  schoolName: "AGM INTL SCHOOL",
   siteUrl: "https://www.brightscholar.example/",
   description: "A school in Cooch Behar.",
   logoUrl: "https://www.brightscholar.example/media/media/logo.webp",
@@ -74,7 +74,7 @@ describe("buildSchoolNode", () => {
   });
 
   it("carries the same name, address, phone and email everywhere (NAP)", () => {
-    expect(school.name).toBe("Bright Scholar");
+    expect(school.name).toBe("AGM INTL SCHOOL");
     expect(school.telephone).toBe("+919876543210");
     expect(school.email).toBe("info@brightscholar.example");
     expect(school.address).toEqual({
@@ -195,8 +195,8 @@ describe("buildNewsArticleNode", () => {
   it("includes dates, image, author and publisher", () => {
     expect(article.datePublished).toBe("2026-12-01T00:00:00.000Z");
     expect(article.image).toEqual(["https://x.test/media/a.webp"]);
-    expect(article.author).toMatchObject({ "@type": "Organization", name: "Bright Scholar" });
-    expect(article.publisher).toMatchObject({ "@type": "Organization", name: "Bright Scholar" });
+    expect(article.author).toMatchObject({ "@type": "Organization", name: "AGM INTL SCHOOL" });
+    expect(article.publisher).toMatchObject({ "@type": "Organization", name: "AGM INTL SCHOOL" });
   });
 });
 
@@ -249,7 +249,7 @@ describe("buildEventNode", () => {
     expect(event.organizer).toEqual({ "@id": "https://www.brightscholar.example/#school" });
     expect(event.location).toMatchObject({
       "@type": "Place",
-      name: "Bright Scholar",
+      name: "AGM INTL SCHOOL",
       address: { "@type": "PostalAddress", postalCode: "736101", addressCountry: "IN" },
     });
   });

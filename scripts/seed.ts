@@ -20,7 +20,7 @@ async function seedSiteSettings() {
   if (!(await isEmpty(s.siteSettings, "site_settings"))) return;
   await db.insert(s.siteSettings).values({
     id: 1,
-    schoolName: "Bright Scholar",
+    schoolName: "AGM INTL SCHOOL",
     tagline: "Small Steps, Big Dreams",
     address: "Demo Road, Cooch Behar, West Bengal 736101, India",
     addressLocality: "Cooch Behar",
@@ -44,7 +44,7 @@ async function seedSiteSettings() {
       },
     ],
     brandColors: { primary: "#0f2f66", accent: "#f5b50a", trust: "#0b7a6e" },
-    footerText: "Bright Scholar nurtures curious, confident and caring children in Cooch Behar.",
+    footerText: "AGM INTL SCHOOL nurtures curious, confident and caring children in Cooch Behar.",
     accreditation: "Demo text: affiliation and recognition details will be added by the school.",
     qcCountryCode: "91",
     qcCallNumber: "XXXXXXXXXX",
@@ -386,14 +386,14 @@ async function seedNotices() {
 async function seedPages() {
   if (!(await isEmpty(s.pages, "pages"))) return;
   const items: [string, string, string, string][] = [
-    ["home", "", "Home", "Bright Scholar | Play Group to Standard II in Cooch Behar"],
-    ["about", "about", "About Us", "About Bright Scholar"],
+    ["home", "", "Home", "AGM INTL SCHOOL | Play Group to Standard II in Cooch Behar"],
+    ["about", "about", "About Us", "About AGM INTL SCHOOL"],
     ["academics-course", "academics/course", "Courses", "Courses and Outcomes"],
     ["academics-fees", "academics/fees", "Fee Structure", "Fee Structure"],
     ["academics-syllabus", "academics/syllabus", "Syllabus", "Syllabus by Class"],
     ["facilities", "facilities", "Facilities", "School Facilities"],
     ["admissions", "admissions", "Admissions", "Admissions Open"],
-    ["contact", "contact", "Contact Us", "Contact Bright Scholar"],
+    ["contact", "contact", "Contact Us", "Contact AGM INTL SCHOOL"],
     ["gallery", "gallery", "Gallery", "Photo Gallery"],
   ];
   await db.insert(s.pages).values(
@@ -402,7 +402,7 @@ async function seedPages() {
       slug,
       title,
       seoTitle,
-      seoDescription: `${seoTitle}. Bright Scholar is a school in Cooch Behar for children from Play Group to Standard II.`,
+      seoDescription: `${seoTitle}. AGM INTL SCHOOL is a school in Cooch Behar for children from Play Group to Standard II.`,
       status: "published" as const,
       publishedAt: new Date(),
     })),
@@ -602,7 +602,7 @@ async function seedAdmissionsPage() {
   const blocks = [
     block("photoSlider"),
     block("answerSection", {
-      question: "How do I apply for admission at Bright Scholar?",
+      question: "How do I apply for admission at AGM INTL SCHOOL?",
       answer:
         "Fill in the online application form on this page with the student, parent and class details. Our admissions team then contacts you by phone to answer questions and arrange a school visit. After the visit, you submit the required documents and the fees to confirm the seat for the new session.",
     }),
@@ -707,7 +707,7 @@ async function seedNoticesAndFaqsPages() {
         slug: setup.slug,
         title: setup.title,
         seoTitle: setup.title,
-        seoDescription: `${setup.title} from Bright Scholar, a school in Cooch Behar for children from Play Group to Standard II.`,
+        seoDescription: `${setup.title} from AGM INTL SCHOOL, a school in Cooch Behar for children from Play Group to Standard II.`,
         draftBlocks: blocks,
         publishedBlocks: blocks,
         status: "published",

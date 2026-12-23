@@ -13,7 +13,7 @@ export default async function LoginPage() {
       <Card className="w-full max-w-md shadow-soft">
         <CardHeader>
           <p className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
-            Bright Scholar
+            AGM INTL SCHOOL
           </p>
           <CardTitle className="font-display text-headline">Admin sign in</CardTitle>
         </CardHeader>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type PageSeoInput, pageSeoSchema } from "./seo";
 
 const valid: PageSeoInput = {
-  seoTitle: "About Bright Scholar | Cooch Behar",
+  seoTitle: "About AGM INTL SCHOOL | Cooch Behar",
   seoDescription: "Learn about our school.",
   canonicalUrl: "",
   ogImageId: "",
