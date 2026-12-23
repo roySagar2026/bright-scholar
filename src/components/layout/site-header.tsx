@@ -9,7 +9,7 @@ import { NavLink } from "./nav-link";
 import { ThemeToggle } from "./theme-toggle";
 
 const linkClass =
-  "hover:text-primary flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold";
+  "hover:text-primary flex min-h-11 items-center gap-1 rounded-md px-2 text-sm font-semibold whitespace-nowrap xl:px-3";
 
 export async function SiteHeader() {
   const [settings, nav] = await Promise.all([getSiteSettings(), getNavigation()]);
@@ -17,7 +17,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
-        <Link href="/" aria-label={`${settings.schoolName} home`} className="rounded-md">
+        <Link href="/" aria-label={`${settings.schoolName} home`} className="min-w-0 rounded-md">
           <BrandLogo settings={settings} priority />
         </Link>
 
