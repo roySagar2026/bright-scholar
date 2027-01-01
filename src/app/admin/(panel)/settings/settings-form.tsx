@@ -244,10 +244,15 @@ export function SettingsForm({
                 value={field.value}
                 onChange={field.onChange}
                 items={mediaItems}
+                allowIcons
               />
             )}
           />
         </div>
+        <p className="text-sm text-muted-foreground">
+          Favicon: upload an <strong>.ico</strong> file in the Media library (a square icon that
+          includes 32x32 and 48x48 sizes works best), then choose it here. A square PNG also works.
+        </p>
       </Section>
 
       <Section title="Phones and emails">

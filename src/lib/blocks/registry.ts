@@ -275,15 +275,20 @@ export type LeadershipTeamData = z.infer<typeof leadershipTeamSchema>;
 
 // ─── Academics sections ───────────────────────────────────────────────────────
 
+export const MAX_SLIDER_PHOTOS = 30;
+
 export const photoSliderSchema = z.object({
-  photos: z.array(z.uuid()).max(6, "At most 6 photos"),
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer").default(""),
+  heading: z.string().trim().max(100, "Heading must be 100 characters or fewer").default(""),
+  intro: z.string().trim().max(300, "Intro must be 300 characters or fewer").default(""),
+  photos: z.array(z.uuid()).max(MAX_SLIDER_PHOTOS, `At most ${MAX_SLIDER_PHOTOS} photos`),
   caption: z.string().trim().max(80, "Caption must be 80 characters or fewer"),
   autoplay: z.enum(["on", "off"]),
 });
 export type PhotoSliderData = z.infer<typeof photoSliderSchema>;
 
 const academicsIntro = {
-  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer"),
+  eyebrow: z.string().trim().max(60, "Small label must be 60 characters or fewer").default(""),
   heading: z
     .string()
     .trim()
@@ -752,19 +757,39 @@ export const blockDefinitions = {
       { name: "intro", label: "Intro text", kind: "textarea", rows: 2 },
     ],
   },
-
   photoSlider: {
-    label: "Sliding photo header",
-    description: "A slideshow of 3 to 6 school photos. Place it under the page title.",
+    label: "Photo slider",
+    description:
+      "A slideshow of school photos. Use it under a page title, or give it a heading and use it as a section, for example on the home page.",
     schema: photoSliderSchema,
-    defaults: { photos: [], caption: "", autoplay: "on" } satisfies PhotoSliderData,
+    defaults: {
+      eyebrow: "",
+      heading: "",
+      intro: "",
+      photos: [],
+      caption: "",
+      autoplay: "on",
+    } satisfies PhotoSliderData,
     fields: [
+      {
+        name: "heading",
+        label: "Heading (optional)",
+        kind: "text",
+        hint: "Leave empty for a plain photo header under a page title. Add a heading to use the slider as a section.",
+      },
+      { name: "eyebrow", label: "Small label above the heading (optional)", kind: "text" },
+      {
+        name: "intro",
+        label: "Intro text under the heading (optional)",
+        kind: "textarea",
+        rows: 2,
+      },
       {
         name: "photos",
         label: "Photos",
         kind: "mediaList",
-        max: 6,
-        hint: "Wide (landscape) photos work best. The section stays hidden until you add one.",
+        max: MAX_SLIDER_PHOTOS,
+        hint: `Up to ${MAX_SLIDER_PHOTOS} photos, shown in this order. Wide (landscape) photos work best. The section stays hidden until you add one.`,
       },
       { name: "caption", label: "Caption on the photos (optional)", kind: "text" },
       {

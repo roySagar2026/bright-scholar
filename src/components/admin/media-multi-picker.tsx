@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { MediaItem } from "@/lib/media/types";
+import { ICON_MIME, type MediaItem } from "@/lib/media/types";
 
 interface MediaMultiPickerProps {
   label: string;
@@ -27,6 +27,7 @@ export function MediaMultiPicker({ label, value, onChange, items, max }: MediaMu
   const [open, setOpen] = useState(false);
   const byId = new Map(items.map((item) => [item.id, item]));
   const full = value.length >= max;
+  const choices = items.filter((item) => item.mimeType !== ICON_MIME);
 
   const toggle = (id: string) => {
     if (value.includes(id)) return onChange(value.filter((v) => v !== id));
@@ -129,7 +130,7 @@ export function MediaMultiPicker({ label, value, onChange, items, max }: MediaMu
               when you are done.
             </DialogDescription>
           </DialogHeader>
-          {items.length === 0 ? (
+          {choices.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No images yet.{" "}
               <Link href="/admin/media" className="text-primary underline">
@@ -139,7 +140,7 @@ export function MediaMultiPicker({ label, value, onChange, items, max }: MediaMu
             </p>
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-              {items.map((item) => {
+              {choices.map((item) => {
                 const chosen = value.includes(item.id);
                 return (
                   <li key={item.id}>

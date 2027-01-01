@@ -5,8 +5,9 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { media } from "@/db/schema";
 import { getStorage } from "@/lib/storage";
+import { detectIco } from "./ico";
 import { processImage } from "./process-image";
-import type { MediaItem } from "./types";
+import { ICON_MIME, type MediaItem } from "./types";
 import { mediaUrl, thumbKeyFor, thumbUrl } from "./urls";
 
 type MediaRow = typeof media.$inferSelect;
@@ -18,6 +19,7 @@ export function toMediaItem(row: MediaRow): MediaItem {
     thumbUrl: thumbUrl(row.storageKey),
     altText: row.altText,
     fileName: row.fileName,
+    mimeType: row.mimeType,
     width: row.width,
     height: row.height,
     sizeBytes: row.sizeBytes,
@@ -25,10 +27,10 @@ export function toMediaItem(row: MediaRow): MediaItem {
   };
 }
 
-function newKey(): string {
+function newKey(extension: "webp" | "ico"): string {
   const now = new Date();
   const month = String(now.getUTCMonth() + 1).padStart(2, "0");
-  return `media/${now.getUTCFullYear()}/${month}/${randomUUID()}.webp`;
+  return `media/${now.getUTCFullYear()}/${month}/${randomUUID()}.${extension}`;
 }
 
 function safeFileName(name: string): string {
@@ -40,13 +42,41 @@ function safeFileName(name: string): string {
   );
 }
 
-async function storeImage(input: Buffer) {
-  const processed = await processImage(input);
-  const key = newKey();
+interface StoredFile {
+  key: string;
+  mimeType: string;
+  sizeBytes: number;
+  width: number;
+  height: number;
+}
+
+async function storeUpload(input: Buffer): Promise<StoredFile> {
   const storage = getStorage();
+
+  const icon = detectIco(input);
+  if (icon) {
+    const key = newKey("ico");
+    await storage.put(key, input, ICON_MIME);
+    return {
+      key,
+      mimeType: ICON_MIME,
+      sizeBytes: input.length,
+      width: icon.width,
+      height: icon.height,
+    };
+  }
+
+  const processed = await processImage(input);
+  const key = newKey("webp");
   await storage.put(key, processed.full, "image/webp");
   await storage.put(thumbKeyFor(key), processed.thumb, "image/webp");
-  return { key, processed };
+  return {
+    key,
+    mimeType: "image/webp",
+    sizeBytes: processed.full.length,
+    width: processed.width,
+    height: processed.height,
+  };
 }
 
 async function deleteObjects(key: string) {
@@ -60,17 +90,17 @@ export async function createMedia(args: {
   altText: string;
   userId: string;
 }): Promise<MediaRow> {
-  const { key, processed } = await storeImage(args.data);
+  const stored = await storeUpload(args.data);
   try {
     const [row] = await getDb()
       .insert(media)
       .values({
-        storageKey: key,
+        storageKey: stored.key,
         fileName: safeFileName(args.fileName),
-        mimeType: "image/webp",
-        sizeBytes: processed.full.length,
-        width: processed.width,
-        height: processed.height,
+        mimeType: stored.mimeType,
+        sizeBytes: stored.sizeBytes,
+        width: stored.width,
+        height: stored.height,
         altText: args.altText,
         createdBy: args.userId,
       })
@@ -78,7 +108,7 @@ export async function createMedia(args: {
     if (!row) throw new Error("Insert returned no row");
     return row;
   } catch (error) {
-    await deleteObjects(key);
+    await deleteObjects(stored.key);
     throw error;
   }
 }
@@ -88,15 +118,16 @@ export async function replaceMedia(id: string, data: Buffer): Promise<MediaRow |
   const [existing] = await db.select().from(media).where(eq(media.id, id)).limit(1);
   if (!existing) return null;
 
-  const { key, processed } = await storeImage(data);
+  const stored = await storeUpload(data);
   try {
     const [row] = await db
       .update(media)
       .set({
-        storageKey: key,
-        sizeBytes: processed.full.length,
-        width: processed.width,
-        height: processed.height,
+        storageKey: stored.key,
+        mimeType: stored.mimeType,
+        sizeBytes: stored.sizeBytes,
+        width: stored.width,
+        height: stored.height,
       })
       .where(eq(media.id, id))
       .returning();
@@ -104,7 +135,7 @@ export async function replaceMedia(id: string, data: Buffer): Promise<MediaRow |
     await deleteObjects(existing.storageKey);
     return row;
   } catch (error) {
-    await deleteObjects(key);
+    await deleteObjects(stored.key);
     throw error;
   }
 }

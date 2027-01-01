@@ -488,6 +488,11 @@ async function seedHomeBlocks() {
     block("about"),
     block("facilitiesGrid"),
     block("classesShowcase"),
+    block("photoSlider", {
+      eyebrow: "Campus life",
+      heading: "A Day at Our School",
+      intro: "Moments from our classrooms, playground and celebrations.",
+    }),
     block("ctaBanner"),
     block("galleryStrip"),
     block("testimonialsSlider"),

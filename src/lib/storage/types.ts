@@ -20,6 +20,7 @@ const CONTENT_TYPES: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
   avif: "image/avif",
+  ico: "image/x-icon",
 };
 
 export function contentTypeFor(key: string): string {

@@ -23,11 +23,10 @@ export async function processImage(input: Buffer): Promise<ProcessedImage> {
     throw new InvalidImageError("The file is not a valid image.");
   }
   if (!format || !ALLOWED_FORMATS.has(format)) {
-    throw new InvalidImageError("Only JPEG, PNG, WebP and AVIF images are allowed.");
+    throw new InvalidImageError("Only JPEG, PNG, WebP, AVIF and ICO (icon) files are allowed.");
   }
 
   try {
-    // rotate() applies the EXIF orientation; output has no metadata (GPS is removed).
     const pipeline = () => sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).rotate();
 
     const full = await pipeline()

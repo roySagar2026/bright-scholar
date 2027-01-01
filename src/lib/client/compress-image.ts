@@ -3,6 +3,13 @@ const SKIP_BELOW_BYTES = 800 * 1024;
 const TARGET_BYTES = 3.5 * 1024 * 1024;
 
 export async function compressImage(file: File): Promise<File> {
+  if (
+    /\.ico$/i.test(file.name) ||
+    file.type === "image/x-icon" ||
+    file.type === "image/vnd.microsoft.icon"
+  )
+    return file;
+
   if (!file.type.startsWith("image/")) return file;
 
   let bitmap: ImageBitmap;

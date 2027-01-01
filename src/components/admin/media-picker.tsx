@@ -13,18 +13,26 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { MediaItem } from "@/lib/media/types";
+import { ICON_MIME, type MediaItem } from "@/lib/media/types";
 
 interface MediaPickerProps {
   label: string;
   value: string | null;
   onChange: (id: string | null) => void;
   items: MediaItem[];
+  allowIcons?: boolean;
 }
 
-export function MediaPicker({ label, value, onChange, items }: MediaPickerProps) {
+export function MediaPicker({
+  label,
+  value,
+  onChange,
+  items,
+  allowIcons = false,
+}: MediaPickerProps) {
   const [open, setOpen] = useState(false);
   const selected = items.find((item) => item.id === value) ?? null;
+  const choices = allowIcons ? items : items.filter((item) => item.mimeType !== ICON_MIME);
 
   return (
     <div className="space-y-2">
@@ -54,7 +62,7 @@ export function MediaPicker({ label, value, onChange, items }: MediaPickerProps)
               <DialogTitle>{label}</DialogTitle>
               <DialogDescription>Pick an image from the media library.</DialogDescription>
             </DialogHeader>
-            {items.length === 0 ? (
+            {choices.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No images yet.{" "}
                 <Link href="/admin/media" className="text-primary underline">
@@ -64,7 +72,7 @@ export function MediaPicker({ label, value, onChange, items }: MediaPickerProps)
               </p>
             ) : (
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                {items.map((item) => (
+                {choices.map((item) => (
                   <li key={item.id}>
                     <button
                       type="button"

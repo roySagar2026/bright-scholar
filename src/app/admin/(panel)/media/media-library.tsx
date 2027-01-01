@@ -92,7 +92,7 @@ function MediaCard({
           <input
             ref={replaceInput}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
+            accept="image/jpeg,image/png,image/webp,image/avif,image/x-icon,image/vnd.microsoft.icon,.ico"
             className="sr-only"
             tabIndex={-1}
             aria-label={`Replace file for ${item.fileName}`}
@@ -177,12 +177,12 @@ export function MediaLibrary({ initialItems }: { initialItems: MediaItem[] }) {
         className="grid gap-4 rounded-xl border bg-card p-4 shadow-soft md:grid-cols-[1fr_1fr_auto] md:items-end"
       >
         <div className="space-y-2">
-          <Label htmlFor="media-file">Image (JPEG, PNG, WebP or AVIF)</Label>
+          <Label htmlFor="media-file">Image (JPEG, PNG, WebP, AVIF or ICO)</Label>
           <Input
             id="media-file"
             ref={fileInput}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
+            accept="image/jpeg,image/png,image/webp,image/avif,image/x-icon,image/vnd.microsoft.icon,.ico"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
         </div>

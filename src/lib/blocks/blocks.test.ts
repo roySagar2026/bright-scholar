@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { collectMediaIds } from "./media-ids";
 import { parseBlocks } from "./parse";
-import { blockDefinitions } from "./registry";
+import { blockDefinitions, MAX_SLIDER_PHOTOS } from "./registry";
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
@@ -184,11 +184,25 @@ describe("photoSlider", () => {
     { id: uuid(1), type: "photoSlider", visible: true, data },
   ];
 
-  it("allows an empty slider and up to 6 photos", () => {
+  it("allows an empty slider and up to the maximum number of photos", () => {
     expect(parseBlocks(block(base)).ok).toBe(true);
-    const six = Array.from({ length: 6 }, (_, i) => uuid(50 + i));
-    expect(parseBlocks(block({ ...base, photos: six })).ok).toBe(true);
-    expect(parseBlocks(block({ ...base, photos: [...six, uuid(99)] })).ok).toBe(false);
+    const most = Array.from({ length: MAX_SLIDER_PHOTOS }, (_, i) => uuid(100 + i));
+    expect(parseBlocks(block({ ...base, photos: most })).ok).toBe(true);
+    expect(parseBlocks(block({ ...base, photos: [...most, uuid(999)] })).ok).toBe(false);
+  });
+
+  it("still accepts sliders saved before the heading fields existed", () => {
+    const result = parseBlocks(block({ photos: [], caption: "", autoplay: "on" }));
+    expect(result.ok).toBe(true);
+    if (result.ok)
+      expect(result.blocks[0]?.data).toMatchObject({ heading: "", eyebrow: "", intro: "" });
+  });
+
+  it("accepts a heading, for use as a home page section", () => {
+    expect(
+      parseBlocks(block({ ...base, heading: "A Day at Our School", eyebrow: "Campus life" })).ok,
+    ).toBe(true);
+    expect(parseBlocks(block({ ...base, heading: "x".repeat(101) })).ok).toBe(false);
   });
 
   it("only accepts on or off for autoplay", () => {

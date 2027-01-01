@@ -32,4 +32,10 @@ describe("LocalStorageDriver", () => {
     await expect(driver.put("../evil.webp", Buffer.from("x"))).rejects.toThrow();
     await expect(driver.get("media/../../etc/passwd")).rejects.toThrow();
   });
+
+  it("serves .ico files with the icon content type", async () => {
+    const driver = new LocalStorageDriver(dir);
+    await driver.put("media/2026/12/icon.ico", Buffer.from("x"));
+    expect((await driver.get("media/2026/12/icon.ico"))?.contentType).toBe("image/x-icon");
+  });
 });

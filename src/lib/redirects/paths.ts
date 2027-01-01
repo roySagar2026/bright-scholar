@@ -25,6 +25,7 @@ const RESERVED_EXACT = [
   "/llms.txt",
   "/llms-full.txt",
   "/about/facts",
+  "/favicon.ico",
 ];
 
 export function isReservedPath(input: string): boolean {
